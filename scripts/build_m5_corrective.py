@@ -200,9 +200,9 @@ def main():
         # --- Group 1: Shoulder / Clavicle / Deltoid / Axilla ---
         ("aux_clav_trap",      "clavicle",          (0.118,  0.012, 1.388), (0.072, 0.058, 0.055), 0.34, "torso_sh"),
         ("aux_delt_cap",       "upperarm_twist_01", (0.205,  0.024, 1.326), (0.068, 0.066, 0.062), 0.36, "sh_arm"),
-        ("aux_axilla_front",   "clavicle",          (0.146, -0.052, 1.288), (0.058, 0.052, 0.056), 0.34, "torso_sh"),
-        ("aux_axilla_rear",    "clavicle",          (0.150,  0.072, 1.268), (0.068, 0.056, 0.068), 0.34, "torso_sh"),
-        ("aux_arm_root",       "upperarm_twist_01", (0.186,  0.012, 1.262), (0.050, 0.048, 0.050), 0.32, "arm_only"),
+        ("aux_axilla_front",   "clavicle",          (0.146, -0.052, 1.288), (0.062, 0.056, 0.060), 0.30, "torso_sh"),
+        ("aux_axilla_rear",    "clavicle",          (0.144,  0.078, 1.268), (0.078, 0.064, 0.074), 0.28, "torso_sh"),
+        ("aux_arm_root",       "upperarm_twist_01", (0.186,  0.012, 1.262), (0.054, 0.052, 0.054), 0.30, "arm_only"),
 
         # --- Group 2: Elbow & Bodybuilding Biceps / Brachioradialis ---
         ("aux_bicep_peak",     "upperarm_twist_02", (0.228, -0.008, 1.238), (0.050, 0.048, 0.050), 0.36, "arm_only"),
@@ -217,11 +217,13 @@ def main():
         ("aux_quad_front",     "thigh_twist_02",    (0.104, -0.068, 0.652), (0.075, 0.065, 0.115), 0.42, "leg_only"),
 
         # --- Group 4: Knee & Contact-Gated Calves ---
-        ("aux_patella",        "calf",              (0.056, -0.038, 0.480), (0.048, 0.038, 0.046), 0.40, "leg_only"),
-        ("aux_popliteal",      "calf",              (0.054,  0.078, 0.470), (0.032, 0.032, 0.040), 0.36, "knee_back"),
-        ("aux_calf_out",       "calf",              (0.096,  0.072, 0.342), (0.048, 0.056, 0.092), 0.42, "leg_only"),
-        ("aux_calf_in",        "calf",              (0.022,  0.072, 0.342), (0.040, 0.052, 0.088), 0.38, "leg_only"),
-        ("aux_calf_rear",      "calf",              (0.056,  0.108, 0.338), (0.048, 0.042, 0.095), 0.42, "leg_only"),
+        # Patella parented to thigh so it glides cleanly along femoral trochlea (broad flat kneecap, ZERO 155° beak!)
+        ("aux_patella",        "thigh",             (0.056, -0.044, 0.486), (0.056, 0.042, 0.050), 0.42, "leg_only"),
+        # Full-width popliteal fold root fill (thigh-parented: -Z always pushes straight posterior into teardrop cavity!)
+        ("aux_popliteal",      "thigh",             (0.056,  0.088, 0.474), (0.072, 0.036, 0.044), 0.48, "knee_back"),
+        ("aux_calf_out",       "calf",              (0.096,  0.072, 0.332), (0.048, 0.056, 0.080), 0.42, "leg_only"),
+        ("aux_calf_in",        "calf",              (0.022,  0.072, 0.332), (0.040, 0.052, 0.078), 0.38, "leg_only"),
+        ("aux_calf_rear",      "calf",              (0.056,  0.106, 0.330), (0.048, 0.042, 0.080), 0.42, "leg_only"),
 
         # --- Group 5: Lumbar ---
         ("aux_lumbar",         "spine_02",          (0.050,  0.082, 1.032), (0.058, 0.048, 0.068), 0.34, "torso_only"),
@@ -296,7 +298,7 @@ def main():
         if rtype == "torso_only":
             return is_torso & same_side
         elif rtype == "torso_sh":
-            return (is_torso | arm_s) & (~arm_o) & (~hand_s) & (V[:, 0] * sgn > 0.01) & (V[:, 2] > 1.14)
+            return (is_torso | (arm_s & (V[:, 2] > 1.255))) & (~arm_o) & (~hand_s) & (V[:, 0] * sgn > 0.01) & (V[:, 2] > 1.14)
         elif rtype == "sh_arm":
             return (arm_s | ((V[:, 0] * sgn > 0.13) & (V[:, 2] > 1.245))) & (~arm_o) & (~hand_s)
         elif rtype == "arm_only":
@@ -308,7 +310,7 @@ def main():
         elif rtype == "leg_only":
             return leg_s & same_side
         elif rtype == "knee_back":
-            return leg_s & same_side & (V[:, 1] > 0.045)
+            return leg_s & same_side & (V[:, 1] > 0.055)
         return same_side
 
     # Wider, smoother scapula patch (prevents z=124cm boundary spike!)
@@ -569,16 +571,18 @@ def main():
         pre_c = f"min(1.0, ({kf_expr}) / 1.57)"
         post_c = f"min(1.0, max(0.0, ({kf_expr}) - 1.57) / 0.96)"
 
-        # Broad flat anterior patella (GD-100: flat front, not pointed!)
+        # Broad flat anterior patella (thigh-parented: glides gently down femoral trochlea, broadens X, flattens Z -> ZERO 155° beak!)
         p_pt = pb[f"aux_patella_{sfx}"]
-        set_driver(p_pt, "location", 2, f"sw * (0.0045 * ({kf_norm}))", arm_obj, "sw_knee_calf", ca_vars)
-        set_driver(p_pt, "location", 1, f"sw * (0.0090 * ({kf_norm}))", arm_obj, "sw_knee_calf", ca_vars)
-        set_driver(p_pt, "scale", 0, f"1.0 + sw * (0.09 * ({kf_norm}))", arm_obj, "sw_knee_calf", ca_vars)
+        set_driver(p_pt, "location", 2, f"sw * (-0.0055 * ({kf_norm}))", arm_obj, "sw_knee_calf", ca_vars)
+        set_driver(p_pt, "location", 1, f"sw * (-0.0110 * ({kf_norm}))", arm_obj, "sw_knee_calf", ca_vars)
+        set_driver(p_pt, "scale", 0, f"1.0 + sw * (0.14 * ({kf_norm}))", arm_obj, "sw_knee_calf", ca_vars)
+        set_driver(p_pt, "scale", 1, f"1.0 + sw * (0.06 * ({kf_norm}))", arm_obj, "sw_knee_calf", ca_vars)
 
-        # Popliteal fossa strictly posterior with gentle travel (prevents 155 deg side-ear flap caught in blind audit!)
+        # Popliteal fossa (thigh-parented: -Z = world +Y posterior directly into trapped fold void; ramps fully by 95°!)
+        pop_k = f"min(1.0, ({kf_expr}) / 1.65)"
         p_pp = pb[f"aux_popliteal_{sfx}"]
-        set_driver(p_pp, "location", 2, f"sw * (-0.0055 * ({kf_norm}))", arm_obj, "sw_knee_calf", ca_vars)
-        set_driver(p_pp, "location", 1, f"sw * (0.0030 * ({kf_norm}))", arm_obj, "sw_knee_calf", ca_vars)
+        set_driver(p_pp, "location", 2, f"sw * (-0.024 * ({pop_k}))", arm_obj, "sw_knee_calf", ca_vars)
+        set_driver(p_pp, "location", 1, f"sw * (-0.008 * ({pop_k}))", arm_obj, "sw_knee_calf", ca_vars)
 
         p_co = pb[f"aux_calf_out_{sfx}"]
         set_driver(p_co, "location", 0, f"sw * ({s_str}) * (0.0115 * ({post_c}))", arm_obj, "sw_knee_calf", ca_vars)
@@ -591,7 +595,7 @@ def main():
         set_driver(p_ci, "scale", 0, f"1.0 + sw * (0.06 * ({post_c}))", arm_obj, "sw_knee_calf", ca_vars)
 
         p_cr = pb[f"aux_calf_rear_{sfx}"]
-        set_driver(p_cr, "location", 1, f"sw * (-0.004 * ({pre_c}) - 0.003 * ({post_c}))", arm_obj, "sw_knee_calf", ca_vars)
+        set_driver(p_cr, "location", 1, f"sw * (-0.0055 * ({post_c}))", arm_obj, "sw_knee_calf", ca_vars)
         set_driver(p_cr, "location", 2, f"sw * (0.0105 * ({post_c}))", arm_obj, "sw_knee_calf", ca_vars)
 
         # --- GROUP 5: sw_torso_breast ---

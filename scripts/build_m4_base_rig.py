@@ -508,8 +508,8 @@ def compute_clean_linear_skinning(retopo_obj, arm_obj, P_hand_aligned, hand_weig
     is_leg_l = bfs_from_seeds(np.where(vg_mask("LOOP_ankle_L"))[0], "LOOP_thigh_top_L")
     is_leg_r = bfs_from_seeds(np.where(vg_mask("LOOP_ankle_R"))[0], "LOOP_thigh_top_R")
 
-    sh_hops_l = bfs_hops("LOOP_shoulder_L", 4)
-    sh_hops_r = bfs_hops("LOOP_shoulder_R", 4)
+    sh_hops_l = bfs_hops("LOOP_shoulder_L", 7)
+    sh_hops_r = bfs_hops("LOOP_shoulder_R", 7)
     wr_hops_l = bfs_hops("LOOP_wrist_L", 2)
     wr_hops_r = bfs_hops("LOOP_wrist_R", 2)
     hip_hops_l = bfs_hops("LOOP_thigh_top_L", 4)
@@ -517,7 +517,7 @@ def compute_clean_linear_skinning(retopo_obj, arm_obj, P_hand_aligned, hand_weig
 
     print(
         f"[M4 Topology Masks] arm_L={int(is_arm_l.sum())}, hand_L={int(is_hand_l.sum())}, "
-        f"leg_L={int(is_leg_l.sum())}, sh_collar_L={int((sh_hops_l <= 3).sum())}"
+        f"leg_L={int(is_leg_l.sum())}, sh_collar_L={int((sh_hops_l <= 5).sum())}"
     )
     assert 1300 <= int(is_hand_l.sum()) <= 1800, f"Unexpected hand_L size: {int(is_hand_l.sum())}"
     assert 2000 <= int(is_arm_l.sum()) <= 2600, f"Unexpected arm_L size: {int(is_arm_l.sum())}"
@@ -575,9 +575,9 @@ def compute_clean_linear_skinning(retopo_obj, arm_obj, P_hand_aligned, hand_weig
             wr_s = wr_hops_l if side > 0 else wr_hops_r
             hand_s = is_hand_l if side > 0 else is_hand_r
             if "upperarm_twist_01" in nm:
-                # Smooth 3-ring topological overlap into deltoid/shoulder collar above z=1.235 (ZERO ribcage leak!)
-                allowed = (arm_s & (~hand_s)) | ((sh_s <= 3) & (V[:, 0] * side > 0.125) & (V[:, 2] > 1.235))
-                sigma = 0.048
+                # Wide cliff-free 4-ring deltoid/axilla overlap (removes z=1.235 weight cliff!)
+                allowed = (arm_s & (~hand_s)) | ((sh_s <= 4) & (V[:, 0] * side > 0.115) & (V[:, 2] > 1.185))
+                sigma = 0.056
             elif "lowerarm_twist_02" in nm:
                 allowed = (arm_s & (~hand_s)) | (wr_s <= 1)
                 sigma = 0.036
@@ -588,16 +588,16 @@ def compute_clean_linear_skinning(retopo_obj, arm_obj, P_hand_aligned, hand_weig
             arm_same = is_arm_l if side > 0 else is_arm_r
             arm_opp = is_arm_r if side > 0 else is_arm_l
             sh_s = sh_hops_l if side > 0 else sh_hops_r
-            # Smooth 3-ring overlap across LOOP_shoulder & soft armpit crease transition into spine_04/05!
+            # Wide 5-ring deltoid fade without arm-shaft leak (eliminates rolled-cuff step & f96 zigzag shelf!)
             allowed = (
                 (V[:, 0] * side > -0.01)
-                & (V[:, 2] > 1.195)
+                & (V[:, 2] > 1.185)
                 & (~is_hand_l)
                 & (~is_hand_r)
                 & (~arm_opp)
-                & ((~arm_same) | (sh_s <= 3))
+                & ((~arm_same) | ((sh_s <= 5) & (V[:, 0] * side < 0.255)))
             )
-            sigma = 0.062
+            sigma = 0.064
         elif nm.startswith("breast_"):
             allowed = (V[:, 0] * side > 0.005) & (V[:, 1] < -0.04) & (V[:, 2] > 1.12) & (V[:, 2] < 1.34) & (~is_arm_l) & (~is_arm_r)
             sigma = 0.040
@@ -605,14 +605,21 @@ def compute_clean_linear_skinning(retopo_obj, arm_obj, P_hand_aligned, hand_weig
             leg_s = is_leg_l if side > 0 else is_leg_r
             hip_s = hip_hops_l if side > 0 else hip_hops_r
             if "thigh_twist_01" in nm:
-                allowed = (V[:, 0] * side >= -0.0005) & (leg_s | ((hip_s <= 4) & (V[:, 2] < 0.96))) & (~is_arm_l) & (~is_arm_r)
+                allowed = (leg_s | ((hip_s <= 4) & (V[:, 0] * side >= -0.0005) & (V[:, 2] < 0.96))) & (~is_arm_l) & (~is_arm_r)
                 sigma = 0.055
+            elif "thigh_twist_02" in nm:
+                allowed = leg_s & (V[:, 2] < 0.86)
+                sigma = 0.046
             elif "thigh" in nm:
-                allowed = leg_s & (V[:, 0] * side >= -0.0005) & (V[:, 2] < 0.86)
-                sigma = 0.050
+                # Tighter knee transition so thigh_l does not leak 80-100mm down calf_l!
+                allowed = leg_s & (V[:, 2] < 0.84) & (V[:, 2] > 0.435)
+                sigma = 0.036
+            elif "calf" in nm:
+                allowed = leg_s & (V[:, 2] < 0.525)
+                sigma = 0.034
             else:
-                allowed = leg_s & (V[:, 0] * side >= -0.0005) & (V[:, 2] < 0.56)
-                sigma = 0.025 if ("foot" in nm or "ball" in nm) else 0.042
+                allowed = leg_s & (V[:, 2] < 0.52)
+                sigma = 0.025
         elif nm == "crotch_mid":
             allowed = (np.abs(V[:, 0]) < 0.036) & (V[:, 2] > 0.74) & (V[:, 2] < 0.86)
             sigma = 0.026
@@ -626,11 +633,10 @@ def compute_clean_linear_skinning(retopo_obj, arm_obj, P_hand_aligned, hand_weig
             )
             sigma = 0.075
         elif nm == "spine_05":
-            # Allow smooth 2-ring transition across LOOP_shoulder, NEVER down the arm -> zero islands!
             allowed = (
                 ((~is_arm_l) & (~is_arm_r) & (~is_leg_l) & (~is_leg_r) & (V[:, 2] > 1.12))
-                | ((sh_hops_l <= 2) & (V[:, 2] > 1.22))
-                | ((sh_hops_r <= 2) & (V[:, 2] > 1.22))
+                | ((sh_hops_l <= 2) & (V[:, 2] > 1.21))
+                | ((sh_hops_r <= 2) & (V[:, 2] > 1.21))
             )
             sigma = 0.068
         elif nm.startswith("spine_"):
@@ -679,15 +685,18 @@ def compute_clean_linear_skinning(retopo_obj, arm_obj, P_hand_aligned, hand_weig
 
     # Topological graph smoothing across the ENTIRE body (only freeze distal hand core past wrist so fingers stay crisp!)
     hand_core = (is_hand_l & (wr_hops_l >= 2)) | (is_hand_r & (wr_hops_r >= 2))
-    sh_collar = (sh_hops_l <= 4) | (sh_hops_r <= 4)
-    for it in range(14):
+    sh_collar = (sh_hops_l <= 6) | (sh_hops_r <= 6)
+    knee_zone = (is_leg_l | is_leg_r) & (V[:, 2] > 0.36) & (V[:, 2] < 0.60)
+    for it in range(26):
         W_new = W.copy()
-        alpha = 0.45 if it < 6 else (0.28 if it < 10 else 0.35)
+        alpha = 0.45 if it < 6 else (0.28 if it < 10 else 0.40)
         for vi in range(n_v):
             if hand_core[vi]:
                 continue
+            if it >= 6 and knee_zone[vi]:
+                continue  # Keep knee bend crease crisp so thigh_l does not bleed 80mm down calf_l!
             if it >= 10 and not sh_collar[vi]:
-                continue  # Extra 4 passes dedicated strictly to smooth clavicle/armpit crease transition!
+                continue  # Extra 16 passes dedicated to silky-smooth 6-ring deltoid/axilla weight ramp!
             nb = adj[vi]
             if not nb:
                 continue
@@ -698,6 +707,11 @@ def compute_clean_linear_skinning(retopo_obj, arm_obj, P_hand_aligned, hand_weig
             if nb_use:
                 W_new[vi] = (1.0 - alpha) * W[vi] + alpha * W[nb_use].mean(axis=0)
         W = W_new
+    # Strip any tiny spine_01..04 bleed onto the arm shaft (keep spine_04 strictly off moving arm!)
+    for bn in ("spine_01", "spine_02", "spine_03", "spine_04"):
+        if bn in b_idx:
+            W[(is_arm_l & (sh_hops_l >= 2)) | (is_arm_r & (sh_hops_r >= 2)), b_idx[bn]] = 0.0
+    W /= W.sum(axis=1, keepdims=True)
 
     # Exact bilateral mirror symmetry (propagates clean left-hand ICP weights identically to right hand!)
     mir_b = np.arange(n_b)

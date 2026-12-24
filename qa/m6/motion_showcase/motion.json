@@ -12,9 +12,9 @@
    "side": "左脚",
    "frames": [
     234,
-    250
+    249
    ],
-   "mid_low_mm": 32.4
+   "mid_low_mm": 36.8
   },
   {
    "side": "左脚",
@@ -22,23 +22,23 @@
     280,
     288
    ],
-   "mid_low_mm": 28.7
+   "mid_low_mm": 30.4
   },
   {
    "side": "右脚",
    "frames": [
     213,
-    227
+    226
    ],
-   "mid_low_mm": 26.9
+   "mid_low_mm": 31.8
   },
   {
    "side": "右脚",
    "frames": [
     257,
-    273
+    272
    ],
-   "mid_low_mm": 32.4
+   "mid_low_mm": 36.8
   }
  ],
  "pelvis": {
@@ -48,69 +48,72 @@
    77,
    121,
    165,
-   208,
+   209,
    230,
    253,
    276
   ],
   "lands": [
-   228,
-   251,
-   274
+   227,
+   250,
+   273
   ]
  },
+ "together_stop": [
+  197
+ ],
  "skin": [
   {
-   "frame": 113,
-   "mm": 9.71,
+   "frame": 115,
+   "mm": 7.05,
    "bones": "upperarm_twist_01_l/upperarm_twist_01_r"
   },
   {
-   "frame": 109,
-   "mm": 5.78,
+   "frame": 76,
+   "mm": 6.01,
    "bones": "upperarm_twist_01_l/upperarm_twist_01_r"
   },
   {
-   "frame": 104,
-   "mm": 5.23,
+   "frame": 143,
+   "mm": 5.72,
    "bones": "upperarm_twist_01_l/upperarm_twist_01_r"
   },
   {
-   "frame": 140,
-   "mm": 4.86,
+   "frame": 84,
+   "mm": 5.1,
    "bones": "upperarm_twist_01_l/upperarm_twist_01_r"
   },
   {
-   "frame": 250,
-   "mm": 4.71,
-   "bones": "thigh_l"
+   "frame": 91,
+   "mm": 4.88,
+   "bones": "upperarm_twist_01_l/upperarm_twist_01_r"
   }
  ],
  "joints": [
   {
-   "frame": 113,
-   "mm": 81.0,
+   "frame": 68,
+   "mm": 69.5,
+   "bone": "index_03_l"
+  },
+  {
+   "frame": 76,
+   "mm": 47.1,
    "bone": "middle_03_l"
   },
   {
-   "frame": 67,
-   "mm": 69.8,
-   "bone": "middle_03_r"
+   "frame": 115,
+   "mm": 42.6,
+   "bone": "ring_03_l"
   },
   {
-   "frame": 109,
-   "mm": 69.6,
-   "bone": "middle_03_l"
+   "frame": 26,
+   "mm": 41.8,
+   "bone": "index_03_l"
   },
   {
-   "frame": 104,
-   "mm": 57.5,
-   "bone": "middle_03_l"
-  },
-  {
-   "frame": 140,
-   "mm": 49.9,
-   "bone": "middle_03_r"
+   "frame": 65,
+   "mm": 40.7,
+   "bone": "middle_02_l"
   }
  ]
 }

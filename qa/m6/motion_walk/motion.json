@@ -11,83 +11,83 @@
   {
    "side": "左脚",
    "frames": [
-    33,
-    1
+    32,
+    48
    ],
-   "mid_low_mm": 31.9
+   "mid_low_mm": 35.9
   },
   {
    "side": "右脚",
    "frames": [
-    9,
-    25
+    8,
+    24
    ],
-   "mid_low_mm": 31.9
+   "mid_low_mm": 35.9
   }
  ],
  "pelvis": {
-  "range_mm": 28.0,
+  "range_mm": 26.0,
   "dips": [
    4,
    28
   ],
   "lands": [
-   2,
-   26
+   1,
+   25
   ]
  },
  "skin": [
   {
-   "frame": 25,
-   "mm": 5.49,
-   "bones": "thigh_r"
-  },
-  {
-   "frame": 1,
-   "mm": 5.49,
-   "bones": "thigh_l"
-  },
-  {
-   "frame": 49,
-   "mm": 5.49,
-   "bones": "thigh_l"
-  },
-  {
    "frame": 6,
-   "mm": 4.57,
+   "mm": 3.19,
    "bones": "thigh_twist_01_r"
   },
   {
    "frame": 30,
-   "mm": 4.57,
+   "mm": 3.19,
    "bones": "thigh_twist_01_l"
+  },
+  {
+   "frame": 25,
+   "mm": 2.48,
+   "bones": "calf_r/thigh_twist_01_r"
+  },
+  {
+   "frame": 1,
+   "mm": 2.48,
+   "bones": "calf_l/thigh_twist_01_l"
+  },
+  {
+   "frame": 49,
+   "mm": 2.48,
+   "bones": "calf_l/thigh_twist_01_l"
   }
  ],
  "joints": [
   {
-   "frame": 30,
-   "mm": 24.2,
-   "bone": "aux_popliteal_l"
+   "frame": 6,
+   "mm": 16.7,
+   "bone": "calf_r"
   },
   {
-   "frame": 6,
-   "mm": 24.2,
-   "bone": "aux_popliteal_r"
+   "frame": 30,
+   "mm": 16.7,
+   "bone": "calf_l"
   },
   {
    "frame": 25,
-   "mm": 21.0,
-   "bone": "aux_popliteal_r"
+   "mm": 11.0,
+   "bone": "calf_r"
   },
   {
    "frame": 1,
-   "mm": 21.0,
-   "bone": "aux_popliteal_l"
+   "mm": 11.0,
+   "bone": "calf_l"
   },
   {
    "frame": 49,
-   "mm": 21.0,
-   "bone": "aux_popliteal_l"
+   "mm": 11.0,
+   "bone": "calf_l"
   }
  ]
 }

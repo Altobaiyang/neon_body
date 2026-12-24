@@ -272,119 +272,117 @@ def build_highpoly_and_sculpt():
     infra_pts = [[0.068, 0.090, 1.300], [0.116, 0.086, 1.280], [0.150, 0.068, 1.265]]
     dn += 0.0048 * polyline_capsule_profile(P, infra_pts, radius=0.030, t_weights=lambda t: np.sin(np.pi * t) ** 0.6) * back_face(0.10, 0.45)
 
-    # Sweeping Latissimus Dorsi wing (broad lateral-back flare tapering sharply to waist!)
-    lat_pts = [[0.148, 0.055, 1.265], [0.132, 0.065, 1.195], [0.096, 0.062, 1.115], [0.062, 0.058, 1.045]]
-    dn += 0.0062 * polyline_capsule_profile(P, lat_pts, radius=0.038, t_weights=lambda t: np.sin(np.pi * np.clip(t, 0, 1)) ** 0.6) * smoothstep(-0.20, 0.35, N_abs[:, 1])
+    # Sweeping Latissimus Dorsi wing (broad lateral-back flare tapering smoothly into v2 obliques!)
+    lat_pts = [[0.152, 0.062, 1.265], [0.138, 0.076, 1.195], [0.106, 0.078, 1.115], [0.074, 0.078, 1.045]]
+    dn += 0.0055 * polyline_capsule_profile(P, lat_pts, radius=0.040, t_weights=lambda t: np.sin(np.pi * np.clip(t, 0, 1)) ** 0.6) * smoothstep(-0.20, 0.35, N_abs[:, 1])
 
-    # Crisp central spinal furrow + raised Erector Spinae pillars (lumbar-thoracic back)
-    spine_pts = [[0.0, 0.078, 1.345], [0.0, 0.084, 1.240], [0.0, 0.058, 1.080], [0.0, 0.066, 0.960]]
-    dn -= 0.0055 * polyline_capsule_profile(P, spine_pts, radius=0.015, t_weights=lambda t: np.sin(np.pi * t) ** 0.45) * back_face(0.25, 0.65)
+    # Crisp central spinal furrow + raised Erector Spinae pillars (aligned to v2 lumbar depth y ~ +86..+110mm!)
+    spine_pts = [[0.0, 0.088, 1.345], [0.0, 0.104, 1.240], [0.0, 0.084, 1.080], [0.0, 0.105, 0.960]]
+    dn -= 0.0048 * polyline_capsule_profile(P, spine_pts, radius=0.015, t_weights=lambda t: np.sin(np.pi * t) ** 0.45) * back_face(0.25, 0.65)
 
-    erect_pts = [[0.034, 0.084, 1.270], [0.036, 0.072, 1.160], [0.034, 0.056, 1.050], [0.032, 0.072, 0.965]]
-    dn += 0.0048 * polyline_capsule_profile(P, erect_pts, radius=0.022, t_weights=lambda t: np.sin(np.pi * t) ** 0.5) * back_face(0.20, 0.60)
+    erect_pts = [[0.036, 0.095, 1.270], [0.038, 0.096, 1.160], [0.036, 0.086, 1.050], [0.035, 0.108, 0.965]]
+    dn += 0.0046 * polyline_capsule_profile(P, erect_pts, radius=0.025, t_weights=lambda t: np.sin(np.pi * t) ** 0.5) * back_face(0.20, 0.60)
 
     # Authentic Dimples of Venus (sacral dimples at posterior iliac spine)
-    dn -= 0.0036 * gauss(np.linalg.norm(P - np.array([0.042, 0.088, 0.945]), axis=1), 0.0, 0.014) * back_face(0.20, 0.60)
+    dn -= 0.0032 * gauss(np.linalg.norm(P - np.array([0.044, 0.135, 0.945]), axis=1), 0.0, 0.015) * back_face(0.20, 0.60)
 
     # ==================================================================
-    # 4. ATHLETIC CHEST & SMOOTH FEMININE MIDSECTION (image.png R1C5!)
+    # 4. ATHLETIC CHEST & SMOOTH FEMININE MIDSECTION (v2 anatomical core!)
     # ==================================================================
     # Upper pectoralis major sweep toward anterior axilla
-    pec_pts = [[0.025, -0.078, 1.318], [0.082, -0.082, 1.314], [0.135, -0.052, 1.305]]
+    pec_pts = [[0.025, -0.082, 1.318], [0.082, -0.086, 1.314], [0.135, -0.056, 1.305]]
     dn += 0.0036 * polyline_capsule_profile(P, pec_pts, radius=0.024, t_weights=lambda t: np.sin(np.pi * t) ** 0.7) * front_face(0.0, -0.45)
 
     # Subtle lower costal rib arch below breasts
-    rib_pts = [[0.018, -0.095, 1.158], [0.062, -0.092, 1.148], [0.105, -0.068, 1.125]]
-    dn += 0.0022 * polyline_capsule_profile(P, rib_pts, radius=0.016, t_weights=lambda t: np.sin(np.pi * t)) * front_face(0.05, -0.40)
+    rib_pts = [[0.020, -0.108, 1.158], [0.068, -0.105, 1.148], [0.115, -0.078, 1.125]]
+    dn += 0.0022 * polyline_capsule_profile(P, rib_pts, radius=0.018, t_weights=lambda t: np.sin(np.pi * t)) * front_face(0.05, -0.40)
 
-    # Soft feminine athletic rectus abdominis (vertical columns framed by soft linea alba & semilunaris!)
-    # Kept smooth and healthy-feminine per image.png R1C5 (NOT harsh dry male six-pack bricks!)
-    ab_col = [[0.028, -0.096, 1.135], [0.027, -0.094, 1.055], [0.022, -0.096, 0.960]]
-    dn += 0.0032 * polyline_capsule_profile(P, ab_col, radius=0.022, t_weights=lambda t: np.sin(np.pi * t) ** 0.55) * front_face(0.0, -0.45)
+    # Soft feminine athletic rectus abdominis (aligned to v2 y ~ -106..-110mm!)
+    ab_col = [[0.030, -0.108, 1.135], [0.029, -0.108, 1.055], [0.024, -0.102, 0.960]]
+    dn += 0.0032 * polyline_capsule_profile(P, ab_col, radius=0.024, t_weights=lambda t: np.sin(np.pi * t) ** 0.55) * front_face(0.0, -0.45)
 
     # Soft linea alba (center vertical line above navel)
-    alba_pts = [[0.0, -0.096, 1.145], [0.0, -0.094, 1.028]]
-    dn -= 0.0028 * polyline_capsule_profile(P, alba_pts, radius=0.009, t_weights=lambda t: np.sin(np.pi * t) ** 0.5) * front_face(-0.10, -0.55)
+    alba_pts = [[0.0, -0.108, 1.145], [0.0, -0.106, 1.028]]
+    dn -= 0.0024 * polyline_capsule_profile(P, alba_pts, radius=0.009, t_weights=lambda t: np.sin(np.pi * t) ** 0.5) * front_face(-0.10, -0.55)
 
-    # Soft linea semilunaris (signature athletic female "11-lines" framing outer edge of abs!)
-    semi_pts = [[0.062, -0.088, 1.130], [0.058, -0.085, 1.050], [0.056, -0.086, 0.965]]
-    dn -= 0.0030 * polyline_capsule_profile(P, semi_pts, radius=0.011, t_weights=lambda t: np.sin(np.pi * t) ** 0.6) * front_face(0.05, -0.45)
+    # Soft linea semilunaris (athletic female "11-lines" framing outer edge of abs)
+    semi_pts = [[0.068, -0.098, 1.130], [0.064, -0.096, 1.050], [0.062, -0.092, 0.965]]
+    dn -= 0.0026 * polyline_capsule_profile(P, semi_pts, radius=0.012, t_weights=lambda t: np.sin(np.pi * t) ** 0.6) * front_face(0.05, -0.45)
 
-    # External oblique athletic flank curve
-    obl_pts = [[0.102, -0.048, 1.080], [0.112, -0.036, 1.015], [0.125, -0.028, 0.955]]
-    dn += 0.0032 * polyline_capsule_profile(P, obl_pts, radius=0.024, t_weights=lambda t: np.sin(np.pi * t) ** 0.6) * smoothstep(-0.20, 0.35, N_abs[:, 0])
+    # External oblique athletic flank curve (aligned to v2 waist X ~ 0.125-0.135)
+    obl_pts = [[0.118, -0.045, 1.095], [0.122, -0.032, 1.030], [0.138, -0.025, 0.955]]
+    dn += 0.0035 * polyline_capsule_profile(P, obl_pts, radius=0.028, t_weights=lambda t: np.sin(np.pi * t) ** 0.6) * smoothstep(-0.20, 0.35, N_abs[:, 0])
 
-    # Realistic smooth navel recess (vertical almond indentation at z ~ 1.008)
-    navel_d = np.sqrt(((P[:, 0]) / 0.0085) ** 2 + ((P[:, 2] - 1.008) / 0.0115) ** 2 + ((P[:, 1] + 0.092) / 0.035) ** 2)
-    dn -= 0.0068 * np.exp(-0.5 * navel_d ** 2) * front_face(-0.20, -0.65)
+    # Realistic smooth navel recess (vertical almond indentation at z ~ 1.008, y ~ -104mm)
+    navel_d = np.sqrt(((P[:, 0]) / 0.0085) ** 2 + ((P[:, 2] - 1.008) / 0.0115) ** 2 + ((P[:, 1] + 0.104) / 0.035) ** 2)
+    dn -= 0.0062 * np.exp(-0.5 * navel_d ** 2) * front_face(-0.20, -0.65)
 
     # ==================================================================
     # 5. PELVIS, GLUTES & SIGNATURE QUADRICEPS / HAMSTRINGS / KNEES / CALVES
-    #    (Matching image.png R1C5/R2C1 & image_2.png R1C2/R1C3/R1C4!)
     # ==================================================================
     # Subtle ASIS (anterior iliac crest landmark) & gentle inguinal line
-    dn += 0.0026 * gauss(np.linalg.norm(P - np.array([0.118, -0.072, 0.935]), axis=1), 0.0, 0.020) * front_face(0.0, -0.45)
-    ing_pts = [[0.116, -0.072, 0.922], [0.072, -0.086, 0.858], [0.032, -0.082, 0.808]]
-    dn -= 0.0024 * polyline_capsule_profile(P, ing_pts, radius=0.011, t_weights=lambda t: np.sin(np.pi * t)) * front_face(0.0, -0.45)
+    dn += 0.0026 * gauss(np.linalg.norm(P - np.array([0.122, -0.075, 0.935]), axis=1), 0.0, 0.022) * front_face(0.0, -0.45)
+    ing_pts = [[0.120, -0.075, 0.922], [0.074, -0.086, 0.858], [0.032, -0.082, 0.808]]
+    dn -= 0.0022 * polyline_capsule_profile(P, ing_pts, radius=0.011, t_weights=lambda t: np.sin(np.pi * t)) * front_face(0.0, -0.45)
 
-    # Subtle authentic lateral trochanteric dimple (keeps athletic glute-to-hip look natural!)
-    dn -= 0.0032 * gauss(np.linalg.norm(P - np.array([0.206, 0.048, 0.865]), axis=1), 0.0, 0.028) * outer_face(0.25, 0.70)
+    # Subtle authentic lateral trochanteric dimple
+    dn -= 0.0030 * gauss(np.linalg.norm(P - np.array([0.205, 0.052, 0.865]), axis=1), 0.0, 0.028) * outer_face(0.25, 0.70)
 
     # Crisp clean gluteal fold tuck wrapping smoothly under glute cheek (z ~ 0.762)
-    gfold_pts = [[0.032, 0.118, 0.764], [0.088, 0.125, 0.758], [0.145, 0.112, 0.768]]
-    dn -= 0.0052 * polyline_capsule_profile(P, gfold_pts, radius=0.014, t_weights=lambda t: np.sin(np.pi * t) ** 0.65) * back_face(0.20, 0.60)
+    gfold_pts = [[0.032, 0.122, 0.764], [0.088, 0.130, 0.758], [0.145, 0.118, 0.768]]
+    dn -= 0.0050 * polyline_capsule_profile(P, gfold_pts, radius=0.014, t_weights=lambda t: np.sin(np.pi * t) ** 0.65) * back_face(0.20, 0.60)
 
     # RECTUS FEMORIS (proud central anterior quad ridge!)
-    rf_pts = [[0.105, -0.076, 0.795], [0.102, -0.098, 0.675], [0.092, -0.078, 0.545]]
-    dn += 0.0068 * polyline_capsule_profile(P, rf_pts, radius=0.032, t_weights=lambda t: np.sin(np.pi * t) ** 0.7) * front_face(0.05, -0.45)
+    rf_pts = [[0.105, -0.076, 0.795], [0.102, -0.096, 0.675], [0.092, -0.078, 0.545]]
+    dn += 0.0065 * polyline_capsule_profile(P, rf_pts, radius=0.032, t_weights=lambda t: np.sin(np.pi * t) ** 0.7) * front_face(0.05, -0.45)
 
-    # VASTUS LATERALIS (sweeping outer quad belly + gentle sulcus separating from rectus femoris!)
+    # VASTUS LATERALIS (sweeping outer quad belly)
     vl_pts = [[0.175, -0.012, 0.760], [0.184, -0.024, 0.665], [0.154, -0.028, 0.555]]
-    dn += 0.0065 * polyline_capsule_profile(P, vl_pts, radius=0.038, t_weights=lambda t: np.sin(np.pi * t) ** 0.65) * outer_face(0.0, 0.45)
+    dn += 0.0062 * polyline_capsule_profile(P, vl_pts, radius=0.038, t_weights=lambda t: np.sin(np.pi * t) ** 0.65) * outer_face(0.0, 0.45)
 
-    # Subtle groove between Rectus Femoris and Vastus Lateralis (catches dramatic quad separation light!)
-    rf_vl_grv = [[0.140, -0.068, 0.745], [0.142, -0.082, 0.655], [0.125, -0.065, 0.560]]
-    dn -= 0.0028 * polyline_capsule_profile(P, rf_vl_grv, radius=0.011, t_weights=lambda t: np.sin(np.pi * t)) * front_face(0.10, -0.35)
+    # Subtle groove between Rectus Femoris and Vastus Lateralis
+    rf_vl_grv = [[0.140, -0.068, 0.745], [0.142, -0.080, 0.655], [0.125, -0.065, 0.560]]
+    dn -= 0.0026 * polyline_capsule_profile(P, rf_vl_grv, radius=0.011, t_weights=lambda t: np.sin(np.pi * t)) * front_face(0.10, -0.35)
 
-    # VMO — VASTUS MEDIALIS OBLIQUE (unmistakable teardrop above inner knee!)
+    # VMO — VASTUS MEDIALIS OBLIQUE (teardrop above inner knee)
     vmo_pts = [[0.066, -0.062, 0.615], [0.056, -0.068, 0.562], [0.064, -0.064, 0.522]]
-    dn += 0.0068 * polyline_capsule_profile(P, vmo_pts, radius=0.025, t_weights=lambda t: np.sin(np.pi * t) ** 0.7) * smoothstep(0.15, -0.35, N_abs[:, 1])
+    dn += 0.0064 * polyline_capsule_profile(P, vmo_pts, radius=0.025, t_weights=lambda t: np.sin(np.pi * t) ** 0.7) * smoothstep(0.15, -0.35, N_abs[:, 1])
 
     # Subtle Sartorius diagonal line separating anterior quads from medial adductors
     sart_pts = [[0.105, -0.080, 0.815], [0.060, -0.052, 0.700], [0.038, -0.012, 0.565]]
-    dn -= 0.0025 * polyline_capsule_profile(P, sart_pts, radius=0.011, t_weights=lambda t: np.sin(np.pi * t)) * smoothstep(0.25, -0.25, N_abs[:, 1])
+    dn -= 0.0024 * polyline_capsule_profile(P, sart_pts, radius=0.011, t_weights=lambda t: np.sin(np.pi * t)) * smoothstep(0.25, -0.25, N_abs[:, 1])
 
-    # Sculpted Patella (kneecap) + Patellar Tendon + Popliteal Fossa (back-of-knee hollow)
-    dn += 0.0042 * gauss(np.linalg.norm(P - np.array([0.084, -0.048, 0.484]), axis=1), 0.0, 0.020) * front_face(0.0, -0.50)
-    ptend_pts = [[0.084, -0.045, 0.468], [0.081, -0.038, 0.425]]
-    dn += 0.0026 * polyline_capsule_profile(P, ptend_pts, radius=0.011, t_weights=lambda t: np.sin(np.pi * t) ** 0.5) * front_face(0.0, -0.50)
-    # Subtle peripatellar hollows (makes knee look crisp & athletic, NOT puffy!)
-    dn -= 0.0022 * gauss(np.linalg.norm(P - np.array([0.112, -0.036, 0.472]), axis=1), 0.0, 0.014) * front_face(0.20, -0.30)
-    dn -= 0.0022 * gauss(np.linalg.norm(P - np.array([0.056, -0.038, 0.472]), axis=1), 0.0, 0.014) * front_face(0.20, -0.30)
-    # Popliteal fossa (clean hollow behind knee)
-    dn -= 0.0046 * gauss(np.linalg.norm(P - np.array([0.082, 0.072, 0.478]), axis=1), 0.0, 0.022) * back_face(0.20, 0.65)
+    # Sculpted Patella (kneecap) + Patellar Tendon + Gentle Anatomical Popliteal Fossa (v2!)
+    dn += 0.0038 * gauss(np.linalg.norm(P - np.array([0.084, -0.048, 0.484]), axis=1), 0.0, 0.020) * front_face(0.0, -0.50)
+    ptend_pts = [[0.084, -0.044, 0.468], [0.081, -0.032, 0.422]]
+    dn += 0.0026 * polyline_capsule_profile(P, ptend_pts, radius=0.012, t_weights=lambda t: np.sin(np.pi * t) ** 0.5) * front_face(0.0, -0.50)
+    # Subtle peripatellar hollows
+    dn -= 0.0018 * gauss(np.linalg.norm(P - np.array([0.110, -0.036, 0.472]), axis=1), 0.0, 0.014) * front_face(0.20, -0.30)
+    dn -= 0.0018 * gauss(np.linalg.norm(P - np.array([0.056, -0.038, 0.472]), axis=1), 0.0, 0.014) * front_face(0.20, -0.30)
+    # Gentle anatomical popliteal diamond between hamstring tendons & gastroc origins (ONLY -1.8mm, NO deep bite!)
+    dn -= 0.0018 * gauss(np.linalg.norm(P - np.array([0.068, 0.095, 0.476]), axis=1), 0.0, 0.020) * back_face(0.30, 0.75)
 
-    # Hamstrings posterior separation approaching knee pit (biceps femoris outer + semitendinosus inner)
-    ham_out = [[0.122, 0.106, 0.720], [0.116, 0.102, 0.600], [0.110, 0.078, 0.492]]
-    ham_in = [[0.068, 0.102, 0.720], [0.064, 0.098, 0.600], [0.056, 0.076, 0.492]]
-    dn += 0.0042 * polyline_capsule_profile(P, ham_out, radius=0.026, t_weights=lambda t: np.sin(np.pi * t) ** 0.6) * back_face(0.10, 0.55)
-    dn += 0.0038 * polyline_capsule_profile(P, ham_in, radius=0.026, t_weights=lambda t: np.sin(np.pi * t) ** 0.6) * back_face(0.10, 0.55)
+    # Interlocking Hamstring Tendons bridging cleanly DOWN PAST THE KNEE (biceps femoris outer + semitendinosus inner)
+    ham_out = [[0.118, 0.112, 0.720], [0.112, 0.104, 0.590], [0.098, 0.094, 0.465]]
+    ham_in  = [[0.066, 0.108, 0.720], [0.058, 0.100, 0.590], [0.044, 0.092, 0.465]]
+    dn += 0.0040 * polyline_capsule_profile(P, ham_out, radius=0.025, t_weights=lambda t: np.sin(np.pi * t) ** 0.55) * back_face(0.10, 0.55)
+    dn += 0.0038 * polyline_capsule_profile(P, ham_in, radius=0.025, t_weights=lambda t: np.sin(np.pi * t) ** 0.55) * back_face(0.10, 0.55)
 
-    # High-set Gastrocnemius medial & lateral heads + Anterior Tibial Crest + Achilles Tendon
-    gast_med = [[0.058, 0.096, 0.405], [0.054, 0.112, 0.335], [0.062, 0.098, 0.265]]
-    gast_lat = [[0.102, 0.092, 0.415], [0.104, 0.108, 0.352], [0.094, 0.094, 0.285]]
-    dn += 0.0045 * polyline_capsule_profile(P, gast_med, radius=0.022, t_weights=lambda t: np.sin(np.pi * t) ** 0.7) * back_face(0.05, 0.50)
-    dn += 0.0042 * polyline_capsule_profile(P, gast_lat, radius=0.022, t_weights=lambda t: np.sin(np.pi * t) ** 0.7) * back_face(0.05, 0.50)
+    # Interlocking Gastrocnemius medial (slightly lower) & lateral (slightly higher) heads originating cleanly from femoral condyles!
+    gast_med = [[0.052, 0.096, 0.455], [0.048, 0.106, 0.335], [0.058, 0.092, 0.245]]
+    gast_lat = [[0.088, 0.096, 0.465], [0.086, 0.105, 0.355], [0.078, 0.090, 0.265]]
+    dn += 0.0040 * polyline_capsule_profile(P, gast_med, radius=0.024, t_weights=lambda t: np.sin(np.pi * t) ** 0.65) * back_face(0.05, 0.50)
+    dn += 0.0036 * polyline_capsule_profile(P, gast_lat, radius=0.024, t_weights=lambda t: np.sin(np.pi * t) ** 0.65) * back_face(0.05, 0.50)
 
-    # Anterior tibial shin crest (sleek athletic lower leg!)
-    tib_pts = [[0.078, -0.024, 0.405], [0.068, -0.008, 0.260], [0.058, 0.008, 0.125]]
-    dn += 0.0022 * polyline_capsule_profile(P, tib_pts, radius=0.011, t_weights=lambda t: np.sin(np.pi * t) ** 0.5) * front_face(0.0, -0.50)
+    # Anterior tibial shin crest (aligned to v2 anterior shin!)
+    tib_pts = [[0.072, -0.026, 0.405], [0.064, -0.012, 0.260], [0.056, 0.006, 0.125]]
+    dn += 0.0022 * polyline_capsule_profile(P, tib_pts, radius=0.012, t_weights=lambda t: np.sin(np.pi * t) ** 0.5) * front_face(0.0, -0.50)
 
     # Sculpted Achilles tendon & flanking retro-malleolar hollows (sleek realistic ankles!)
-    ach_pts = [[0.065, 0.088, 0.220], [0.058, 0.082, 0.135], [0.055, 0.086, 0.072]]
-    dn += 0.0032 * polyline_capsule_profile(P, ach_pts, radius=0.011, t_weights=lambda t: np.sin(np.pi * t) ** 0.5) * back_face(0.20, 0.65)
-    dn -= 0.0028 * polyline_capsule_profile(P, [[0.044, 0.076, 0.180], [0.038, 0.074, 0.095]], radius=0.010, t_weights=lambda t: np.sin(np.pi * t)) * back_face(0.0, 0.50)
-    dn -= 0.0028 * polyline_capsule_profile(P, [[0.082, 0.076, 0.180], [0.076, 0.074, 0.095]], radius=0.010, t_weights=lambda t: np.sin(np.pi * t)) * back_face(0.0, 0.50)
+    ach_pts = [[0.062, 0.088, 0.220], [0.056, 0.082, 0.135], [0.054, 0.085, 0.072]]
+    dn += 0.0030 * polyline_capsule_profile(P, ach_pts, radius=0.011, t_weights=lambda t: np.sin(np.pi * t) ** 0.5) * back_face(0.20, 0.65)
+    dn -= 0.0026 * polyline_capsule_profile(P, [[0.042, 0.076, 0.180], [0.036, 0.074, 0.095]], radius=0.010, t_weights=lambda t: np.sin(np.pi * t)) * back_face(0.0, 0.50)
+    dn -= 0.0026 * polyline_capsule_profile(P, [[0.080, 0.076, 0.180], [0.074, 0.074, 0.095]], radius=0.010, t_weights=lambda t: np.sin(np.pi * t)) * back_face(0.0, 0.50)
 
     # Apply modulated surface-normal displacement
     dn = dn * sculpt_allow

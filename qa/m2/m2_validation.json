@@ -10,7 +10,7 @@
       "ngons": 0
     },
     "z_min_m": 0.0,
-    "z_max_m": 1.47171,
+    "z_max_m": 1.4717,
     "symmetry": {
       "mean_mm": 0.0,
       "p95_mm": 0.0,
@@ -19,30 +19,30 @@
     "crotch_z_m": 0.792,
     "crotch_ratio": 0.4714,
     "measurements_pct_H": {
-      "shoulder_bideltoid_w": 30.51,
+      "shoulder_bideltoid_w": 30.48,
       "shoulder_z_ratio": 0.77,
-      "upper_arm_circ": 20.38,
-      "upper_arm_diam": 7.15,
-      "chest_w": 32.36,
-      "chest_d": 15.53,
-      "chest_circ": 111.35,
-      "waist_w": 13.77,
-      "waist_d": 9.76,
-      "waist_circ": 39.08,
-      "hip_max_w": 24.52,
-      "glute_max_d": 15.57,
-      "hip_circ": 80.48,
-      "single_thigh_max_w": 11.89,
-      "single_thigh_max_d": 14.5,
-      "single_thigh_circ": 42.17,
-      "knee_circ": 18.48,
-      "calf_max_circ": 22.29,
-      "ankle_min_circ": 11.29
+      "upper_arm_circ": 20.21,
+      "upper_arm_diam": 7.1,
+      "chest_w": 20.02,
+      "chest_d": 15.94,
+      "chest_circ": 67.65,
+      "waist_w": 15.23,
+      "waist_d": 12.1,
+      "waist_circ": 45.9,
+      "hip_max_w": 24.39,
+      "glute_max_d": 15.99,
+      "hip_circ": 79.69,
+      "single_thigh_max_w": 11.83,
+      "single_thigh_max_d": 14.48,
+      "single_thigh_circ": 42.06,
+      "knee_circ": 19.09,
+      "calf_max_circ": 21.27,
+      "ankle_min_circ": 11.26
     },
     "ratios": {
-      "waist_to_hip_w": 0.562,
-      "shoulder_to_waist_w": 2.215,
-      "shoulder_to_hip_w": 1.244,
+      "waist_to_hip_w": 0.624,
+      "shoulder_to_waist_w": 2.001,
+      "shoulder_to_hip_w": 1.25,
       "thigh_to_ankle_circ": 3.737
     }
   },
@@ -53,56 +53,56 @@
       "slice": "ankle_L",
       "z": 0.11,
       "n_verts": 1217,
-      "mean_outward_dot": 0.982,
+      "mean_outward_dot": 0.981,
       "inverted_pct": 0.0
     },
     {
       "slice": "calf_L",
       "z": 0.33,
-      "n_verts": 837,
-      "mean_outward_dot": 0.969,
+      "n_verts": 806,
+      "mean_outward_dot": 0.964,
       "inverted_pct": 0.0
     },
     {
       "slice": "mid_quad_L",
       "z": 0.66,
-      "n_verts": 414,
-      "mean_outward_dot": 0.931,
+      "n_verts": 419,
+      "mean_outward_dot": 0.932,
       "inverted_pct": 0.0
     },
     {
       "slice": "glute_fold",
       "z": 0.76,
-      "n_verts": 1120,
-      "mean_outward_dot": 0.53,
-      "inverted_pct": 8.57
+      "n_verts": 1122,
+      "mean_outward_dot": 0.539,
+      "inverted_pct": 7.66
     },
     {
       "slice": "glute_max",
       "z": 0.85,
       "n_verts": 1039,
-      "mean_outward_dot": 0.776,
+      "mean_outward_dot": 0.781,
       "inverted_pct": 0.0
     },
     {
       "slice": "waist_abs",
       "z": 1.04,
       "n_verts": 1075,
-      "mean_outward_dot": 0.815,
+      "mean_outward_dot": 0.848,
       "inverted_pct": 0.0
     },
     {
       "slice": "back_lats",
       "z": 1.24,
-      "n_verts": 4141,
-      "mean_outward_dot": 0.557,
-      "inverted_pct": 13.76
+      "n_verts": 4150,
+      "mean_outward_dot": 0.566,
+      "inverted_pct": 13.64
     },
     {
       "slice": "deltoid_L",
       "z": 1.33,
-      "n_verts": 303,
-      "mean_outward_dot": 0.817,
+      "n_verts": 302,
+      "mean_outward_dot": 0.819,
       "inverted_pct": 0.0
     }
   ]

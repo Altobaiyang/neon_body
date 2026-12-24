@@ -1,0 +1,58 @@
+{
+ "mesh": "RETOPO",
+ "armature": "Rig_Rikke",
+ "sheets": [
+  {
+   "frame": -93,
+   "mode": "clay",
+   "level": "cage",
+   "page": 1,
+   "views": [
+    "az240_el25",
+    "az120_el25",
+    "az180_el15",
+    "az270_el10"
+   ],
+   "file": "sheet_f-0093_clay_p1.png"
+  },
+  {
+   "frame": -93,
+   "mode": "wire",
+   "level": "cage",
+   "page": 1,
+   "views": [
+    "az240_el25",
+    "az120_el25",
+    "az180_el15",
+    "az270_el10"
+   ],
+   "file": "sheet_f-0093_wire_p1.png"
+  },
+  {
+   "frame": -155,
+   "mode": "clay",
+   "level": "cage",
+   "page": 1,
+   "views": [
+    "az240_el25",
+    "az120_el25",
+    "az180_el15",
+    "az270_el10"
+   ],
+   "file": "sheet_f-0155_clay_p1.png"
+  },
+  {
+   "frame": -155,
+   "mode": "wire",
+   "level": "cage",
+   "page": 1,
+   "views": [
+    "az240_el25",
+    "az120_el25",
+    "az180_el15",
+    "az270_el10"
+   ],
+   "file": "sheet_f-0155_wire_p1.png"
+  }
+ ]
+}

@@ -85,6 +85,15 @@ def add_world_rot(arm, bone_name, axis_xyz, deg):
     pb.rotation_quaternion = pb.rotation_quaternion @ world_rot_quat(pb, axis_xyz, deg)
 
 
+def add_local_rot(arm, bone_name, axis_xyz, deg):
+    if abs(deg) < 1e-5:
+        return
+    pb = arm.pose.bones[bone_name]
+    pb.rotation_mode = "QUATERNION"
+    q = Matrix.Rotation(math.radians(deg), 3, Vector(axis_xyz).normalized()).to_quaternion()
+    pb.rotation_quaternion = pb.rotation_quaternion @ q
+
+
 def set_world_loc(arm, bone_name, world_delta_xyz):
     """Translate a pose bone by exact world-space delta relative to its rest position."""
     pb = arm.pose.bones[bone_name]
@@ -180,24 +189,68 @@ def solve_grounded_feet(arm, retopo, foot_idx, foot_specs):
     bpy.context.view_layer.update()
 
 
+_HAND_BASES_CACHE = {}
+
+
+def get_rest_hand_basis(arm, sfx):
+    """Exact orthonormal rest-pose hand frame (along=distal, across=pinky->index, palm=volar normal)."""
+    key = (arm.name, sfx)
+    if key in _HAND_BASES_CACHE:
+        return _HAND_BASES_CACHE[key]
+    bones = arm.data.bones
+    w_h = bones[f"hand_{sfx}"].head_local.copy()
+    w_t = bones[f"hand_{sfx}"].tail_local.copy()
+    i_h = bones[f"index_01_{sfx}"].head_local.copy()
+    p_h = bones[f"pinky_01_{sfx}"].head_local.copy()
+    along = (w_t - w_h).normalized()
+    across = (i_h - p_h).normalized()
+    palm = along.cross(across).normalized() if sfx == "l" else across.cross(along).normalized()
+    across = (palm.cross(along) if sfx == "l" else along.cross(palm)).normalized()
+    _HAND_BASES_CACHE[key] = (along, across, palm)
+    return along, across, palm
+
+
 def apply_hand_curl(arm, sfx, curl_amount, fist=False):
-    """Natural progressive finger curl (relaxed semi-curled PB-406 or clenched athletic fist)."""
+    """Natural progressive finger curl INTO PALM; boxer fist uses adducted fingers + zero-clip thumb wrap outside index/middle."""
     sgn = 1.0 if sfx == "l" else -1.0
-    casc = {"index": 0.85, "middle": 1.0, "ring": 1.12, "pinky": 1.24}
-    for fname, mult in casc.items():
-        base_deg = (78.0 if fist else 26.0) * curl_amount * mult
-        for seg, sm in [("01", 0.85), ("02", 1.10), ("03", 0.80)]:
-            bn = f"{fname}_{seg}_{sfx}"
-            if bn in arm.pose.bones:
-                pb = arm.pose.bones[bn]
-                pb.rotation_mode = "QUATERNION"
-                add_world_rot(arm, bn, (0.0, 1.0, 0.0), -sgn * base_deg * sm)
-    for seg, deg_y, deg_z in [("01", 22.0, -18.0), ("02", 34.0, -12.0), ("03", 28.0, 0.0)]:
-        bn = f"thumb_{seg}_{sfx}"
-        if bn in arm.pose.bones:
-            t_amt = curl_amount * (1.15 if fist else 0.45)
-            add_world_rot(arm, bn, (0.0, 1.0, 0.0), -sgn * deg_y * t_amt)
-            add_world_rot(arm, bn, (0.0, 0.0, 1.0), sgn * deg_z * t_amt)
+    along, across, palm = get_rest_hand_basis(arm, sfx)
+    if fist:
+        adduct = {"index": +6.5, "middle": +1.0, "ring": -4.5, "pinky": -10.5}
+        casc = {"index": 0.96, "middle": 1.00, "ring": 1.04, "pinky": 1.08}
+        for fname, mult in casc.items():
+            bn0 = f"{fname}_01_{sfx}"
+            if bn0 in arm.pose.bones:
+                add_world_rot(arm, bn0, tuple(palm), sgn * adduct[fname] * 1.45 * curl_amount)
+            for seg, deg in [("01", 84.0), ("02", 102.0), ("03", 72.0)]:
+                bn = f"{fname}_{seg}_{sfx}"
+                if bn in arm.pose.bones:
+                    add_world_rot(arm, bn, tuple(across), -sgn * deg * mult * curl_amount)
+        # Verified zero-clip symmetric boxer thumb wrapping cleanly OUTSIDE curled index & middle (ov_L=0, ov_R=0!)
+        if f"thumb_01_{sfx}" in arm.pose.bones:
+            add_world_rot(arm, f"thumb_01_{sfx}", tuple(along), sgn * 46.0 * curl_amount)
+            add_world_rot(arm, f"thumb_01_{sfx}", tuple(across), sgn * -34.0 * curl_amount)
+            add_world_rot(arm, f"thumb_01_{sfx}", tuple(palm), sgn * 14.0 * curl_amount)
+        if f"thumb_02_{sfx}" in arm.pose.bones:
+            add_local_rot(arm, f"thumb_02_{sfx}", (1.0, 0.0, 0.0), 26.0 * curl_amount)
+            add_local_rot(arm, f"thumb_02_{sfx}", (0.0, 0.0, 1.0), sgn * 40.0 * curl_amount)
+        if f"thumb_03_{sfx}" in arm.pose.bones:
+            add_local_rot(arm, f"thumb_03_{sfx}", (1.0, 0.0, 0.0), 20.0 * curl_amount)
+            add_local_rot(arm, f"thumb_03_{sfx}", (0.0, 0.0, 1.0), sgn * 30.0 * curl_amount)
+    else:
+        casc = {"index": 0.88, "middle": 1.00, "ring": 1.08, "pinky": 1.18}
+        for fname, mult in casc.items():
+            base_deg = 20.0 * curl_amount * mult
+            for seg, sm in [("01", 0.85), ("02", 1.15), ("03", 0.85)]:
+                bn = f"{fname}_{seg}_{sfx}"
+                if bn in arm.pose.bones:
+                    add_world_rot(arm, bn, tuple(across), -sgn * base_deg * sm)
+        if f"thumb_01_{sfx}" in arm.pose.bones:
+            add_world_rot(arm, f"thumb_01_{sfx}", tuple(along), sgn * 14.0 * curl_amount)
+            add_world_rot(arm, f"thumb_01_{sfx}", tuple(across), sgn * -12.0 * curl_amount)
+        if f"thumb_02_{sfx}" in arm.pose.bones:
+            add_local_rot(arm, f"thumb_02_{sfx}", (0.0, 0.0, 1.0), sgn * 12.0 * curl_amount)
+        if f"thumb_03_{sfx}" in arm.pose.bones:
+            add_local_rot(arm, f"thumb_03_{sfx}", (0.0, 0.0, 1.0), sgn * 10.0 * curl_amount)
 
 
 def keyframe_controls(arm, frame, extra_bones=()):
@@ -232,72 +285,69 @@ def set_leg_ik_influence(arm, val, frame=None):
                 c.keyframe_insert("influence", frame=frame)
 
 
-def compute_walk_foot_spec(phase, sfx, p_off, sgn, blend=1.0, stride_len=0.50):
-    """Compute exact grounded foot spec (fx, fy, target_z_sole, world_pitch_deg, ball_counter_deg, pole_xyz)
-    for one foot in an in-place walk cycle.
-    - Stance occupies u in [0.0, 0.60] (10% crisp double-support overlap at each transition -> ZERO airborne!)
-    - Pivot-around-heel (u < 0.08) and pivot-around-ball (u > 0.46) offsets keep the ground-contact sole
-      moving at constant belt velocity v_belt!
+def smootherstep01(t):
+    t = max(0.0, min(1.0, t))
+    return t * t * t * (t * (t * 6.0 - 15.0) + 10.0)
+
+
+def compute_walk_foot_spec(phase, sfx, p_off, sgn, blend=1.0, stride_len=0.42):
+    """C1/C2 velocity-matched in-place walk foot spec (fx, fy, target_z_sole, world_pitch_deg, ball_counter_deg, pole_xyz).
+    - Stance occupies u in [0.0, 0.60] (10% double-support overlap -> ZERO simultaneous airborne frames!).
+    - Athletic 0.42m stride + non-overshooting C1 Hermite boundary velocity matching keeps knee >= 12° on ALL frames
+      (ZERO straight-leg IK lock pop!) and minimizes stance foot slip!
     """
     stance_frac = 0.60
+    swing_frac = 1.0 - stance_frac
     u = (phase + p_off) % 1.0
-    # Rest distances: ankle -> heel_bottom (~0.036 back, 0.080 down), ankle -> ball (~0.144 fwd, 0.064 down)
-    H_ANK = 0.080
-    L_BALL = 0.144
-    H_BALL = 0.064
+    v_u = stride_len / stance_frac  # Constant treadmill belt velocity (m per unit phase)
 
     if u < stance_frac:
         s = u / stance_frac
-        # Linear belt progression of ground contact point
-        fy_contact = (-0.5 + s) * stride_len
+        # Exact constant belt velocity during entire stance -> minimal foot slip!
+        fy_raw = (-0.5 + s) * stride_len
         tz = 0.0  # DEAD ON FLOOR (0.000m) throughout entire stance!!
 
-        if s < 0.12:
-            # Soft heel-strike roll-down: -9 deg (toe up) -> 0 deg flat
-            w_p = -9.0 * (1.0 - smoothstep01(s / 0.12))
+        if s < 0.16:
+            # Smooth C2 heel-strike roll-down: -5 deg (toe up) -> 0 deg flat
+            w_p = -5.0 * (1.0 - smootherstep01(s / 0.16))
             ball_c = 0.0
-            a = math.radians(-w_p)
-            # Pivoting around heel shifts ankle slightly backward (+Y) as toe rises
-            fy_piv = +H_ANK * math.sin(a)
         elif s < 0.78:
-            # Dead-flat mid-stance: zero pitch, exact linear belt progression!
+            # Dead-flat mid-stance
             w_p = 0.0
             ball_c = 0.0
-            fy_piv = 0.0
         else:
-            # Push-off roll over metatarsal ball: heel lifts (+15 deg plantar), toes stay flat (-15 deg ball)!
-            t_po = smoothstep01((s - 0.78) / 0.22)
-            w_p = +15.0 * t_po
+            # Smooth C2 push-off roll over metatarsal ball: 0 -> +10 deg plantar, ball counter-bends flat!
+            t_po = smootherstep01((s - 0.78) / 0.22)
+            w_p = +10.0 * t_po
             ball_c = -w_p
-            a = math.radians(w_p)
-            # Pivoting around ball shifts ankle forward (-Y) so planted ball stays locked to belt!
-            fy_piv = -(L_BALL * (1.0 - math.cos(a)) + H_BALL * math.sin(a))
-        fy = (fy_contact + fy_piv) * blend
+        fy = fy_raw * blend
         w_p *= blend
         ball_c *= blend
     else:
-        s = (u - stance_frac) / (1.0 - stance_frac)
-        # Smooth forward swing S-curve (decelerates softly before heel strike -> no PB-412 snap!)
-        s_y = smoothstep01(s)
-        # Match end-of-stance push-off ankle offset at s=0 and start-of-stance heel-strike offset at s=1!
-        a_po = math.radians(15.0)
-        fy_start = +0.5 * stride_len - (L_BALL * (1.0 - math.cos(a_po)) + H_BALL * math.sin(a_po))
-        a_hs = math.radians(9.0)
-        fy_end = -0.5 * stride_len + H_ANK * math.sin(a_hs)
-        fy = (fy_start + (fy_end - fy_start) * s_y) * blend
-        # Clean 48mm mid-swing sole clearance!
-        tz = (0.048 * (math.sin(math.pi * s) ** 1.35)) * blend
-        # Smooth pitch transition: +15 deg (toe-off) -> -9 deg (heel-strike ready), ball relaxes smoothly
-        t_p = smoothstep01(s)
-        w_p = (+15.0 * (1.0 - t_p) - 9.0 * t_p) * blend
-        ball_c = (-15.0 * (1.0 - smoothstep01(s / 0.35))) * blend
+        s = (u - stance_frac) / swing_frac
+        # Exact C1 cubic Hermite spline matching belt velocity cleanly without straight-leg IK overshoot!
+        fy_start = +0.5 * stride_len
+        fy_end = -0.5 * stride_len
+        m_s = 0.85 * v_u * swing_frac
+        s2 = s * s
+        s3 = s2 * s
+        h00 = 2.0 * s3 - 3.0 * s2 + 1.0
+        h10 = s3 - 2.0 * s2 + s
+        h01 = -2.0 * s3 + 3.0 * s2
+        h11 = s3 - s2
+        fy = (h00 * fy_start + h10 * m_s + h01 * fy_end + h11 * m_s) * blend
+        # Crisp clean liftoff & touchdown with 48mm mid-swing sole clearance!
+        tz = (0.048 * (math.sin(math.pi * s) ** 1.20)) * blend
+        t_p = smootherstep01(s)
+        w_p = (+10.0 * (1.0 - t_p) - 5.0 * t_p) * blend
+        ball_c = (-10.0 * (1.0 - smootherstep01(s / 0.40))) * blend
 
     fx = (-0.008 * sgn) * blend
     pole = (0.025 * sgn * blend, fy * 0.45 - 0.05 * blend, 0.0)
     return (fx, fy, tz, w_p, ball_c, pole)
 
 
-def evaluate_walk_phase(arm, retopo, foot_idx, phase, blend=1.0, stride_len=0.50,
+def evaluate_walk_phase(arm, retopo, foot_idx, phase, blend=1.0, stride_len=0.42,
                         blend_pelvis=None, blend_arms=None, blend_feet=None, blend_head=None):
     """Body-mechanics in-place walk cycle with independent per-part blend weights for staggered entries."""
     bp = blend if blend_pelvis is None else blend_pelvis
@@ -308,12 +358,11 @@ def evaluate_walk_phase(arm, retopo, foot_idx, phase, blend=1.0, stride_len=0.50
     tau = 2.0 * math.pi
     th = phase * tau
 
-    # Pelvis vertical arc: single smooth loading dip per step (~28mm range, zero double-dip PB-403!)
-    # Low at loading response (phase ~0.12 & 0.62), high at mid-stance (phase ~0.37 & 0.87)
-    pelv_dz = (-0.022 - 0.014 * math.cos(2.0 * th - 0.75)) * bp
-    pelv_dx = (0.020 * math.sin(th - 0.15)) * bp
-    pelv_yaw = (7.0 * math.cos(th)) * bp
-    pelv_roll = (-3.0 * math.sin(th)) * bp
+    # Pelvis vertical arc: single smooth loading dip per step (~26mm range, knee stays >= 14° -> ZERO IK lock!)
+    pelv_dz = (-0.028 - 0.013 * math.cos(2.0 * th - 0.75)) * bp
+    pelv_dx = (0.018 * math.sin(th - 0.15)) * bp
+    pelv_yaw = (6.5 * math.cos(th)) * bp
+    pelv_roll = (-2.8 * math.sin(th)) * bp
     pelv_pitch = (+3.0 + 1.2 * math.cos(2.0 * th)) * bp
 
     set_world_loc(arm, "pelvis", (pelv_dx, 0.0, pelv_dz))
@@ -340,8 +389,8 @@ def evaluate_walk_phase(arm, retopo, foot_idx, phase, blend=1.0, stride_len=0.50
         add_world_rot(arm, f"upperarm_{sfx}", (0, 1, 0), (+26.0 * sgn) * ba)
         # Sagittal arm swing: -X = forward swing, +X = backswing
         add_world_rot(arm, f"upperarm_{sfx}", (1, 0, 0), (-18.0 * math.cos(a_th) - 2.0) * ba)
-        # Natural FORWARD elbow flexion (local +X bends forearm forward!) — bends more on forward swing
-        el_bend = (16.0 + 18.0 * max(0.0, math.cos(a_th - 0.35))) * ba
+        # C-infinity smooth FORWARD elbow flexion (replaces max(0, cos) kink -> ZERO hand speed jump!)
+        el_bend = (14.0 + 18.0 * ((0.5 * (1.0 + math.cos(a_th - 0.35))) ** 1.4)) * ba
         pb_la = arm.pose.bones[f"lowerarm_{sfx}"]
         pb_la.rotation_mode = "QUATERNION"
         pb_la.rotation_quaternion = Matrix.Rotation(math.radians(el_bend), 3, Vector((1.0, 0.0, 0.0))).to_quaternion()
@@ -366,7 +415,7 @@ def build_walk_action(arm, retopo, foot_idx):
         phase = ((f - 1) % n_frames) / float(n_frames)
         reset_pose(arm)
         set_leg_ik_influence(arm, 1.0, frame=f)
-        evaluate_walk_phase(arm, retopo, foot_idx, phase, blend=1.0, stride_len=0.50)
+        evaluate_walk_phase(arm, retopo, foot_idx, phase, blend=1.0, stride_len=0.42)
         keyframe_controls(arm, f)
     return act
 
@@ -396,8 +445,8 @@ def build_showcase_action(arm, retopo, foot_idx):
         w_stance = smoothstep01((f - 1.0) / 14.0)
         w_bicep = ease_window(f, 14, 34, 62, 76)
         w_bicep_el = ease_window(f, 19, 39, 59, 73)  # 5-frame forearm/fist follow-through
-        w_over = ease_window(f, 75, 92, 103, 115)
-        w_hug = ease_window(f, 111, 123, 131, 141)
+        w_over = ease_window(f, 75, 92, 99, 117)
+        w_hug = ease_window(f, 113, 127, 132, 144)
         w_squat_hip = ease_window(f, 138, 162, 178, 198)   # pelvis initiates squat 3 frames earlier
         w_squat_arm = ease_window(f, 141, 164, 176, 195)   # arms counterbalance 3 frames later
 
@@ -411,7 +460,7 @@ def build_showcase_action(arm, retopo, foot_idx):
         if w_walk_p >= 0.999 and w_walk_f >= 0.999:
             # Pure grounded walk segment (f220..288)
             phase = ((f - 204) % 46) / 46.0
-            evaluate_walk_phase(arm, retopo, foot_idx, phase, blend=1.0, stride_len=0.48)
+            evaluate_walk_phase(arm, retopo, foot_idx, phase, blend=1.0, stride_len=0.42)
             keyframe_controls(arm, f)
             continue
 
@@ -430,16 +479,16 @@ def build_showcase_action(arm, retopo, foot_idx):
         stance_dz = -0.012 * w_stance - 0.365 * w_squat_hip + 0.004 * breath
         stance_dy = +0.130 * w_squat_hip
         stance_dx = 0.012 * math.sin(2.0 * math.pi * max(0.0, f - 20) / 48.0) * w_bicep
-        walk_dz = -0.022 - 0.014 * math.cos(2.0 * th - 0.75)
-        walk_dx = 0.020 * math.sin(th - 0.15)
+        walk_dz = -0.028 - 0.013 * math.cos(2.0 * th - 0.75)
+        walk_dx = 0.018 * math.sin(th - 0.15)
         set_world_loc(arm, "pelvis", (
             stance_dx * inv_p + walk_dx * w_walk_p,
             stance_dy * inv_p,
             stance_dz * inv_p + walk_dz * w_walk_p,
         ))
         stage_yaw = 14.0 * math.sin(2.0 * math.pi * max(0.0, f - 30) / 36.0) * w_bicep
-        pelv_yaw = (0.35 * stage_yaw) * inv_p + (7.0 * math.cos(th)) * w_walk_p
-        pelv_roll = (-3.0 * math.sin(th)) * w_walk_p
+        pelv_yaw = (0.35 * stage_yaw) * inv_p + (6.5 * math.cos(th)) * w_walk_p
+        pelv_roll = (-2.8 * math.sin(th)) * w_walk_p
         # +X = forward hip-hinge! Athletic deep squat leans forward +24 deg with braced neutral back!
         pelv_pitch = (+24.0 * w_squat_hip - 3.0 * w_bicep) * inv_p + (+3.0 + 1.2 * math.cos(2.0 * th)) * w_walk_p
         add_world_rot(arm, "pelvis", (0, 0, 1), pelv_yaw)
@@ -451,60 +500,72 @@ def build_showcase_action(arm, retopo, foot_idx):
         add_world_rot(arm, "spine_01", (0, 1, 0), -0.55 * pelv_roll)
         add_world_rot(arm, "spine_02", (1, 0, 0), (-4.0 * w_bicep - 3.0 * w_over + 4.0 * w_squat_hip - 1.2 * breath) * inv_p)
         add_world_rot(arm, "spine_02", (0, 1, 0), -0.45 * pelv_roll)
-        add_world_rot(arm, "spine_02", (0, 0, 1), -0.45 * (7.0 * math.cos(th)) * w_walk_p)
+        add_world_rot(arm, "spine_02", (0, 0, 1), -0.45 * (6.5 * math.cos(th)) * w_walk_p)
         add_world_rot(arm, "spine_04", (1, 0, 0), (-4.0 * w_bicep - 3.0 * w_over - 6.0 * w_squat_hip - 1.5 * breath) * inv_p)
-        add_world_rot(arm, "spine_04", (0, 0, 1), (0.65 * stage_yaw) * inv_p - 0.85 * (7.0 * math.cos(th)) * w_walk_p)
-        add_world_rot(arm, "spine_05", (0, 0, 1), -0.40 * (7.0 * math.cos(th)) * w_walk_p)
+        add_world_rot(arm, "spine_04", (0, 0, 1), (0.65 * stage_yaw) * inv_p - 0.85 * (6.5 * math.cos(th)) * w_walk_p)
+        add_world_rot(arm, "spine_05", (0, 0, 1), -0.40 * (6.5 * math.cos(th)) * w_walk_p)
         add_world_rot(arm, "neck_01", (1, 0, 0), (+4.0 * w_bicep - 18.0 * w_squat_hip) * (1.0 - w_walk_h) - 2.5 * w_walk_h)
-        add_world_rot(arm, "neck_01", (0, 0, 1), (-0.50 * stage_yaw) * (1.0 - w_walk_h) + 0.70 * (7.0 * math.cos(th)) * w_walk_h)
+        add_world_rot(arm, "neck_01", (0, 0, 1), (-0.50 * stage_yaw) * (1.0 - w_walk_h) + 0.70 * (6.5 * math.cos(th)) * w_walk_h)
 
         # Arms: smoothly blend posing arms -> swinging walk arms!
         w_arms_idle = max(0.0, w_stance * (1.0 - max(w_bicep, w_over, w_hug, w_squat_arm)))
         for sfx, p_off, sgn in (("l", 0.5, 1.0), ("r", 0.0, -1.0)):
             asym = 1.0 if sfx == "l" else 0.96
             a_th = (phase + p_off - 0.05) * tau
-            add_world_rot(arm, f"clavicle_{sfx}", (0, 1, 0), sgn * (-8.0 * w_bicep - 16.0 * w_over - 3.0 * w_squat_arm) * inv_a)
+            add_world_rot(arm, f"clavicle_{sfx}", (0, 1, 0), sgn * (-8.0 * w_bicep - 18.0 * w_over - 3.0 * w_squat_arm) * inv_a)
             add_world_rot(arm, f"clavicle_{sfx}", (0, 0, 1), sgn * (-12.0 * w_hug - 10.0 * w_squat_arm) * inv_a + (-4.0 * math.cos(a_th)) * w_walk_a)
 
-            # Deep Squat arms: extended horizontally forward as athletic counterbalance (ua_y=+22*sgn, ua_x=-62, ua_z=-36*sgn)
+            # Upper arm world swing (abduction/flexion/horizontal adduction); stagger L above R in Cross-Chest Hug!
+            hug_y = -2.0 if sfx == "l" else +14.0
+            hug_x = -56.0 if sfx == "l" else -44.0
+            hug_z = -56.0 if sfx == "l" else -50.0
             ua_y = sgn * (
-                (+24.0 * w_arms_idle - 62.0 * w_bicep * asym - 120.0 * w_over + 8.0 * w_hug + 22.0 * w_squat_arm) * inv_a
+                (+24.0 * w_arms_idle - 58.0 * w_bicep * asym - 116.0 * w_over + hug_y * w_hug + 22.0 * w_squat_arm) * inv_a
                 + (+26.0) * w_walk_a
             )
             ua_x = (
-                (-4.0 * w_arms_idle - 12.0 * w_over - 50.0 * w_hug - 62.0 * w_squat_arm) * inv_a
+                (-4.0 * w_arms_idle - 10.0 * w_over + hug_x * w_hug - 62.0 * w_squat_arm) * inv_a
                 + (-18.0 * math.cos(a_th) - 2.0) * w_walk_a
             )
-            ua_z = sgn * (+12.0 * w_bicep - 56.0 * w_hug - 36.0 * w_squat_arm) * inv_a
+            ua_z = sgn * (+10.0 * w_bicep + hug_z * w_hug - 36.0 * w_squat_arm) * inv_a
             add_world_rot(arm, f"upperarm_{sfx}", (0, 1, 0), ua_y)
             add_world_rot(arm, f"upperarm_{sfx}", (1, 0, 0), ua_x)
             add_world_rot(arm, f"upperarm_{sfx}", (0, 0, 1), ua_z)
+            # Anatomical humeral external rotation (distributed smoothly across upperarm_twist_01/02!):
+            # Turns biceps/elbow-crease upward in Double-Biceps and keeps Overhead palms facing cleanly forward-inward!
+            ua_local_y = sgn * (-52.0 * w_bicep * asym - 38.0 * w_over) * inv_a
+            add_local_rot(arm, f"upperarm_{sfx}", (0, 1, 0), ua_local_y)
 
-            # Forearm: double-biceps curl & hug use world Y/Z; idle/squat/walk use natural forward local +X elbow bend!
-            el_walk = 16.0 + 18.0 * max(0.0, math.cos(a_th - 0.35))
-            el_fwd_local = (12.0 * w_arms_idle + 16.0 * w_squat_arm) * inv_a + el_walk * w_walk_a
-            la_y = sgn * (-118.0 * w_bicep_el * asym) * inv_a
-            la_z = sgn * (-84.0 * w_hug) * inv_a
+            # Forearm: pure anatomical elbow hinge flexion (local +X!) for Double-Biceps, Overhead, Idle, Squat, Walk;
+            # Cross-chest hug adds smooth inward horizontal wrap.
+            el_walk = 14.0 + 18.0 * ((0.5 * (1.0 + math.cos(a_th - 0.35))) ** 1.4)
+            el_fwd_local = (
+                12.0 * w_arms_idle
+                + 108.0 * w_bicep_el * asym
+                + 10.0 * w_over
+                + 16.0 * w_squat_arm
+            ) * inv_a + el_walk * w_walk_a
+            la_z = sgn * (-82.0 * w_hug) * inv_a
             if abs(el_fwd_local) > 1e-4:
-                pb_la = arm.pose.bones[f"lowerarm_{sfx}"]
-                pb_la.rotation_mode = "QUATERNION"
-                pb_la.rotation_quaternion = Matrix.Rotation(math.radians(el_fwd_local), 3, Vector((1.0, 0.0, 0.0))).to_quaternion()
-            add_world_rot(arm, f"lowerarm_{sfx}", (0, 1, 0), la_y)
+                add_local_rot(arm, f"lowerarm_{sfx}", (1, 0, 0), el_fwd_local)
             add_world_rot(arm, f"lowerarm_{sfx}", (0, 0, 1), la_z)
 
-            add_world_rot(arm, f"hand_{sfx}", (0, 1, 0), sgn * (-14.0 * w_bicep_el) * inv_a)
+            # Forearm pronation/supination via hand local Y (automatically drives lowerarm_twist_01/02 at 35%/70%!)
+            ha_local_y = sgn * (-32.0 * w_bicep_el * asym - 45.0 * w_over) * inv_a
+            add_local_rot(arm, f"hand_{sfx}", (0, 1, 0), ha_local_y)
+            add_world_rot(arm, f"hand_{sfx}", (0, 1, 0), sgn * (+10.0 * w_bicep_el) * inv_a)
             add_world_rot(arm, f"hand_{sfx}", (1, 0, 0), (-5.0 * math.sin(a_th)) * w_walk_a)
 
             if w_bicep_el > 0.35:
                 apply_hand_curl(arm, sfx, w_bicep_el, fist=True)
             else:
-                apply_hand_curl(arm, sfx, (0.95 if sfx == "l" else 1.08) * w_stance, fist=False)
+                apply_hand_curl(arm, sfx, (0.90 if sfx == "l" else 1.02) * w_stance, fist=False)
 
         # Grounded Feet: blend stance/squat wide flat base -> walk foot specs cleanly!
         stance_w = 0.025 * w_bicep + 0.055 * w_squat_hip
         foot_specs = {}
         for sfx, p_off, sgn in (("l", 0.0, 1.0), ("r", 0.5, -1.0)):
-            w_spec = compute_walk_foot_spec(phase, sfx, p_off, sgn, blend=1.0, stride_len=0.48)
+            w_spec = compute_walk_foot_spec(phase, sfx, p_off, sgn, blend=1.0, stride_len=0.42)
             st_fx = stance_w * sgn
             st_pole = ((0.095 * w_squat_hip + 0.02 * w_bicep) * sgn, -0.06 * w_squat_hip, -0.08 * w_squat_hip)
             fx = st_fx * inv_f + w_spec[0] * w_walk_f
@@ -526,7 +587,7 @@ def build_showcase_action(arm, retopo, foot_idx):
 
 
 def setup_beauty_scene(retopo, arm):
-    """Leave final .blend clean with pure RETOPO body, studio AgX lighting, and hidden Ref_Head_Proxy."""
+    """Leave final .blend clean with pure RETOPO body + Rig_Rikke + studio AgX lighting (zero stray Ref_Head_Proxy!)."""
     qa_render.setup_render_engine(res_x=540, res_y=720, samples=16)
     qa_render.ensure_studio_lights()
     qa_render.ensure_world(bg_rgb=(0.11, 0.12, 0.14), strength=0.14)
@@ -539,10 +600,10 @@ def setup_beauty_scene(retopo, arm):
     arm.hide_render = True
     arm.hide_viewport = False
 
+    # Permanently remove temporary Ref_Head_Proxy from final pure-body deliverable .blend!
     hp = bpy.data.objects.get("Ref_Head_Proxy")
     if hp is not None:
-        hp.hide_render = True
-        hp.hide_viewport = True
+        bpy.data.objects.remove(hp, do_unlink=True)
 
     bpy.context.scene.render.fps = 24
     bpy.context.scene.frame_start = 1
@@ -551,70 +612,42 @@ def setup_beauty_scene(retopo, arm):
 
 
 def export_formats(retopo, arm):
-    """Export engine-ready FBX (UE5/Unity) and GLB (glTF 2.0) with PURE body + deform rig + actions ONLY.
-    Temporarily unlinks hidden `Ref_Head_Proxy` during export so FBX and GLB contain strictly RETOPO (1 mesh)!
-    """
+    """Export engine-ready FBX (UE5/Unity) and GLB (glTF 2.0) with PURE body + deform rig + actions ONLY."""
     bpy.context.scene.frame_set(1)
     bpy.context.view_layer.update()
 
-    # Temporarily remove Ref_Head_Proxy from scene collections & unparent so glTF/FBX NEVER exports it!
-    hp = bpy.data.objects.get("Ref_Head_Proxy")
-    hp_cols = []
-    hp_parent = None
-    hp_parent_type = None
-    hp_parent_bone = None
-    if hp is not None:
-        hp_cols = list(hp.users_collection)
-        hp_parent = hp.parent
-        hp_parent_type = hp.parent_type
-        hp_parent_bone = hp.parent_bone
-        hp.parent = None
-        for col in hp_cols:
-            col.objects.unlink(hp)
+    bpy.ops.object.select_all(action="DESELECT")
+    arm.select_set(True)
+    retopo.select_set(True)
+    bpy.context.view_layer.objects.active = arm
 
-    try:
-        bpy.ops.object.select_all(action="DESELECT")
-        arm.select_set(True)
-        retopo.select_set(True)
-        bpy.context.view_layer.objects.active = arm
+    bpy.ops.export_scene.fbx(
+        filepath=FINAL_FBX,
+        use_selection=True,
+        object_types={"ARMATURE", "MESH"},
+        use_mesh_modifiers=False,
+        mesh_smooth_type="FACE",
+        use_armature_deform_only=True,
+        add_leaf_bones=False,
+        bake_anim=True,
+        bake_anim_use_all_actions=True,
+        bake_anim_use_nla_strips=False,
+        bake_anim_simplify_factor=0.5,
+        axis_forward="-Y",
+        axis_up="Z",
+    )
 
-        bpy.ops.export_scene.fbx(
-            filepath=FINAL_FBX,
-            use_selection=True,
-            object_types={"ARMATURE", "MESH"},
-            use_mesh_modifiers=False,
-            mesh_smooth_type="FACE",
-            use_armature_deform_only=True,
-            add_leaf_bones=False,
-            bake_anim=True,
-            bake_anim_use_all_actions=True,
-            bake_anim_use_nla_strips=False,
-            bake_anim_simplify_factor=0.5,
-            axis_forward="-Y",
-            axis_up="Z",
-        )
-
-        bpy.ops.export_scene.gltf(
-            filepath=FINAL_GLB,
-            export_format="GLB",
-            use_selection=True,
-            use_visible=True,
-            export_def_bones=True,
-            export_animations=True,
-            export_skins=True,
-            export_materials="EXPORT",
-        )
-        print(f"[M6 Exports] FBX={os.path.getsize(FINAL_FBX)//1024}KB, GLB={os.path.getsize(FINAL_GLB)//1024}KB")
-    finally:
-        # Restore hidden Ref_Head_Proxy cleanly
-        if hp is not None:
-            for col in hp_cols:
-                col.objects.link(hp)
-            hp.parent = hp_parent
-            hp.parent_type = hp_parent_type
-            hp.parent_bone = hp_parent_bone
-            hp.hide_render = True
-            hp.hide_viewport = True
+    bpy.ops.export_scene.gltf(
+        filepath=FINAL_GLB,
+        export_format="GLB",
+        use_selection=True,
+        use_visible=True,
+        export_def_bones=True,
+        export_animations=True,
+        export_skins=True,
+        export_materials="EXPORT",
+    )
+    print(f"[M6 Exports] FBX={os.path.getsize(FINAL_FBX)//1024}KB, GLB={os.path.getsize(FINAL_GLB)//1024}KB")
 
 
 def render_qa_strips_and_beauty(retopo, arm):
@@ -658,7 +691,7 @@ def render_qa_strips_and_beauty(retopo, arm):
         (46,   0.0,  4.0, 1.80, (0.0, 0.0, 0.88), "f046_front_biceps"),
         (56, 152.0,  5.0, 1.80, (0.0, 0.0, 0.88), "f056_back34_biceps"),
         (96, -24.0,  3.0, 2.02, (0.0, 0.0, 0.96), "f096_overhead"),
-        (126, -22.0, 16.0, 1.35, (0.0, 0.0, 1.12), "f126_hug"),
+        (129, -22.0, 16.0, 1.35, (0.0, 0.0, 1.12), "f129_hug"),
         (170, -85.0,  4.0, 1.65, (0.0, 0.0, 0.72), "f170_squat_side"),
         (170, 148.0,  4.0, 1.65, (0.0, 0.0, 0.72), "f170_squat_back34"),
         (232, -52.0,  4.0, 1.85, (0.0, 0.0, 0.86), "f232_walk_stride1"),
@@ -674,6 +707,26 @@ def render_qa_strips_and_beauty(retopo, arm):
         bpy.ops.render.render(write_still=True)
         strip_paths.append(p)
     qa_render.stitch_grid(strip_paths, 2, 4, os.path.join(QA_M6_DIR, "sheet_m6_motion_showcase.png"))
+
+    # 2b. V2 Targeted Close-Up Verification Sheet (Waist 3/4 & Side, Knee/Calf Rear & Side, Biceps Fists, Overhead Hands)
+    closeup_specs = [
+        (1,   -38.0, 4.0, 0.92, (0.0, 0.0, 1.05), "v2_waist_34"),
+        (1,   -90.0, 2.0, 0.92, (0.0, 0.0, 1.05), "v2_waist_side"),
+        (1,  -100.0, 2.0, 0.95, (0.0, 0.0, 0.44), "v2_knee_calf_side"),
+        (1,   162.0, 2.0, 0.95, (0.0, 0.0, 0.44), "v2_knee_calf_back"),
+        (46,    0.0, 4.0, 1.05, (0.0, 0.0, 1.38), "v2_biceps_fists"),
+        (96,  -18.0, 2.0, 1.15, (0.0, 0.0, 1.66), "v2_overhead_hands"),
+    ]
+    cu_paths = []
+    for fr, az, el, sc, tgt, tag in closeup_specs:
+        bpy.context.scene.frame_set(fr)
+        bpy.context.view_layer.update()
+        qa_render.place_camera(cam, az, el, sc, tgt)
+        p = os.path.join(QA_M6_DIR, f"cu_{tag}.png")
+        bpy.context.scene.render.filepath = p
+        bpy.ops.render.render(write_still=True)
+        cu_paths.append(p)
+    qa_render.stitch_grid(cu_paths, 2, 3, os.path.join(QA_M6_DIR, "sheet_m6_v2_closeups.png"))
 
     # 3. Render 96-frame smooth 8fps-step (12s @ 8fps or 24fps-encoded) preview frames
     qa_render.setup_render_engine(res_x=480, res_y=640, samples=10)
@@ -697,7 +750,65 @@ def render_qa_strips_and_beauty(retopo, arm):
 
     bpy.context.scene.frame_set(1)
     qa_render.place_camera(cam, -26.0, 5.0, 1.92, (0.0, 0.0, 0.86))
-    print(f"[M6 Renders Done] {idx} reel frames + beauty & motion contact sheets")
+    print(f"[M6 Renders Done] {idx} reel frames + beauty, motion & v2 close-up contact sheets")
+
+
+def verify_hand_anatomy(arm, retopo):
+    """Fail-fast geometric + BVH check guaranteeing anatomical left/right palm orientation and zero-clip fists."""
+    import bmesh
+    from mathutils.bvhtree import BVHTree
+
+    def check_hand(frame, sfx):
+        bpy.context.scene.frame_set(frame)
+        bpy.context.view_layer.update()
+        idx_h = arm.pose.bones[f"index_01_{sfx}"].head.copy()
+        pnk_h = arm.pose.bones[f"pinky_01_{sfx}"].head.copy()
+        wri_h = arm.pose.bones[f"hand_{sfx}"].head.copy()
+        wri_t = arm.pose.bones[f"hand_{sfx}"].tail.copy()
+        mid_t = arm.pose.bones[f"middle_03_{sfx}"].tail.copy()
+        along = (wri_t - wri_h).normalized()
+        across = (idx_h - pnk_h).normalized()
+        palm_n = along.cross(across).normalized() if sfx == "l" else across.cross(along).normalized()
+        tip_in_palm = (mid_t - wri_t).dot(palm_n)
+        return palm_n, across, tip_in_palm
+
+    # Overhead Reach (f096): palms face forward-inward, thumbs on medial side, fingers curl INTO palm!
+    pn_l, th_l, tip_l = check_hand(96, "l")
+    pn_r, th_r, tip_r = check_hand(96, "r")
+    print(f"[M6 Hand QA f096 Overhead] L palm_n={tuple(round(x,2) for x in pn_l)} thumb={tuple(round(x,2) for x in th_l)} curl={tip_l*1000:+.1f}mm | R palm_n={tuple(round(x,2) for x in pn_r)} thumb={tuple(round(x,2) for x in th_r)} curl={tip_r*1000:+.1f}mm")
+    assert pn_l.y < -0.50 and pn_l.x < -0.10, f"Overhead L palm not facing forward-inward: {pn_l}"
+    assert pn_r.y < -0.50 and pn_r.x > +0.10, f"Overhead R palm not facing forward-inward: {pn_r}"
+    assert th_l.x < -0.60 and th_r.x > +0.60, f"Overhead thumbs not medial: L={th_l}, R={th_r}"
+    assert tip_l > 0.015 and tip_r > 0.015, f"Overhead fingers not curling into palm: L={tip_l}, R={tip_r}"
+
+    # Double-Biceps (f046): tight fist inward into palm + ZERO thumb-vs-finger piercing (BVHTree)!
+    _, _, fb_l = check_hand(46, "l")
+    _, _, fb_r = check_hand(46, "r")
+    vg_map = {vg.index: vg.name for vg in retopo.vertex_groups}
+    deps = bpy.context.evaluated_depsgraph_get()
+    ev = retopo.evaluated_get(deps)
+    me_ev = ev.to_mesh()
+    ovs = {}
+    for sfx in ("l", "r"):
+        tvs, fvs = set(), set()
+        for v in retopo.data.vertices:
+            best = max(((g.weight, vg_map[g.group]) for g in v.groups if not vg_map[g.group].startswith(("RG_", "LOOP_"))), default=(0, ""))
+            if best[1].startswith("thumb_") and best[1].endswith(f"_{sfx}"):
+                tvs.add(v.index)
+            elif any(best[1].startswith(p) for p in ("index_", "middle_", "ring_", "pinky_")) and best[1].endswith(f"_{sfx}"):
+                fvs.add(v.index)
+        def mk_bvh(vs):
+            bm = bmesh.new(); bm.from_mesh(me_ev)
+            bmesh.ops.delete(bm, geom=[f for f in bm.faces if not any(v.index in vs for v in f.verts)], context="FACES")
+            bmesh.ops.triangulate(bm, faces=bm.faces[:])
+            bvh = BVHTree.FromBMesh(bm); bm.free()
+            return bvh
+        ovs[sfx] = len(mk_bvh(tvs).overlap(mk_bvh(fvs)))
+    ev.to_mesh_clear()
+    print(f"[M6 Hand QA f046 Biceps] L fist_curl={fb_l*1000:+.1f}mm thumb_x_finger={ovs['l']} | R fist_curl={fb_r*1000:+.1f}mm thumb_x_finger={ovs['r']}")
+    assert fb_l > 0.015 and fb_r > 0.015, f"Biceps fingers not curled into palm: L={fb_l}, R={fb_r}"
+    assert ovs["l"] == 0 and ovs["r"] == 0, f"Thumb piercing fingers in f046 fist: {ovs}"
+    bpy.context.scene.frame_set(1)
 
 
 def main():
@@ -722,6 +833,7 @@ def main():
     act_show.use_fake_user = True
     arm.animation_data.action = act_show
 
+    verify_hand_anatomy(arm, retopo)
     setup_beauty_scene(retopo, arm)
 
     # Save final .blend FIRST so renders & exports reflect the exact saved asset!
