@@ -1,0 +1,51 @@
+{
+ "mesh": "RETOPO",
+ "armature": "Rig_Rikke",
+ "sheets": [
+  {
+   "frame": 1,
+   "mode": "clay",
+   "level": "cage",
+   "page": 1,
+   "views": [
+    "front",
+    "left",
+    "back",
+    "back_left",
+    "low_front",
+    "low_back"
+   ],
+   "file": "sheet_f00001_clay_p1.png"
+  },
+  {
+   "frame": 1,
+   "mode": "cage",
+   "level": "cage",
+   "page": 1,
+   "views": [
+    "front",
+    "left",
+    "back",
+    "back_left",
+    "low_front",
+    "low_back"
+   ],
+   "file": "sheet_f00001_cage_p1.png"
+  },
+  {
+   "frame": 1,
+   "mode": "zebra",
+   "level": "cage",
+   "page": 1,
+   "views": [
+    "front",
+    "left",
+    "back",
+    "back_left",
+    "low_front",
+    "low_back"
+   ],
+   "file": "sheet_f00001_zebra_p1.png"
+  }
+ ]
+}

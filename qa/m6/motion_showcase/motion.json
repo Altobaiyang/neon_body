@@ -1,0 +1,116 @@
+{
+ "loop": false,
+ "fps": 24.0,
+ "frames": [
+  1,
+  288
+ ],
+ "ground_mm": -0.0,
+ "in_place": false,
+ "swing": [
+  {
+   "side": "左脚",
+   "frames": [
+    234,
+    250
+   ],
+   "mid_low_mm": 32.4
+  },
+  {
+   "side": "左脚",
+   "frames": [
+    280,
+    288
+   ],
+   "mid_low_mm": 28.7
+  },
+  {
+   "side": "右脚",
+   "frames": [
+    213,
+    227
+   ],
+   "mid_low_mm": 26.9
+  },
+  {
+   "side": "右脚",
+   "frames": [
+    257,
+    273
+   ],
+   "mid_low_mm": 32.4
+  }
+ ],
+ "pelvis": {
+  "range_mm": 381.0,
+  "dips": [
+   33,
+   77,
+   121,
+   165,
+   208,
+   230,
+   253,
+   276
+  ],
+  "lands": [
+   228,
+   251,
+   274
+  ]
+ },
+ "skin": [
+  {
+   "frame": 113,
+   "mm": 9.71,
+   "bones": "upperarm_twist_01_l/upperarm_twist_01_r"
+  },
+  {
+   "frame": 109,
+   "mm": 5.78,
+   "bones": "upperarm_twist_01_l/upperarm_twist_01_r"
+  },
+  {
+   "frame": 104,
+   "mm": 5.23,
+   "bones": "upperarm_twist_01_l/upperarm_twist_01_r"
+  },
+  {
+   "frame": 140,
+   "mm": 4.86,
+   "bones": "upperarm_twist_01_l/upperarm_twist_01_r"
+  },
+  {
+   "frame": 250,
+   "mm": 4.71,
+   "bones": "thigh_l"
+  }
+ ],
+ "joints": [
+  {
+   "frame": 113,
+   "mm": 81.0,
+   "bone": "middle_03_l"
+  },
+  {
+   "frame": 67,
+   "mm": 69.8,
+   "bone": "middle_03_r"
+  },
+  {
+   "frame": 109,
+   "mm": 69.6,
+   "bone": "middle_03_l"
+  },
+  {
+   "frame": 104,
+   "mm": 57.5,
+   "bone": "middle_03_l"
+  },
+  {
+   "frame": 140,
+   "mm": 49.9,
+   "bone": "middle_03_r"
+  }
+ ]
+}

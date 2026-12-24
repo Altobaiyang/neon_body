@@ -1,0 +1,932 @@
+[
+ {
+  "no": 1,
+  "signal": "变薄",
+  "peak": -0.665,
+  "shown": "-67%",
+  "worst": 13,
+  "label": "盘坐 自转-25",
+  "from": 13,
+  "to": 13,
+  "hits": 1,
+  "points": 245,
+  "bones": [
+   "thigh_twist_01_r",
+   "thigh_twist_01_l",
+   "pelvis"
+  ],
+  "place": "静息时朝后、高 78 厘米",
+  "focus": [
+   0.1058,
+   -0.0282,
+   0.8211
+  ],
+  "view": "270:-30",
+  "side_view": "300:-60",
+  "visible": true,
+  "vertex": 847,
+  "verdict": "",
+  "seen": ""
+ },
+ {
+  "no": 2,
+  "signal": "变薄",
+  "peak": -0.611,
+  "shown": "-61%",
+  "worst": 14,
+  "label": "盘坐",
+  "from": 14,
+  "to": 15,
+  "hits": 2,
+  "points": 93,
+  "bones": [
+   "thigh_twist_01_r",
+   "thigh_twist_01_l",
+   "pelvis"
+  ],
+  "place": "静息时朝后、高 78 厘米",
+  "focus": [
+   -0.1077,
+   -0.0258,
+   0.8092
+  ],
+  "view": "90:-30",
+  "side_view": "60:-60",
+  "visible": true,
+  "vertex": 7192,
+  "verdict": "",
+  "seen": ""
+ },
+ {
+  "no": 3,
+  "signal": "变薄",
+  "peak": -0.493,
+  "shown": "-49%",
+  "worst": 14,
+  "label": "盘坐",
+  "from": 14,
+  "to": 14,
+  "hits": 1,
+  "points": 58,
+  "bones": [
+   "thigh_twist_01_l",
+   "crotch_mid",
+   "pelvis"
+  ],
+  "place": "静息时朝前、高 87 厘米",
+  "focus": [
+   0.1659,
+   0.0564,
+   0.8371
+  ],
+  "view": "180:0",
+  "side_view": "150:30",
+  "visible": true,
+  "vertex": 1164,
+  "verdict": "",
+  "seen": ""
+ },
+ {
+  "no": 4,
+  "signal": "变薄",
+  "peak": -0.493,
+  "shown": "-49%",
+  "worst": 14,
+  "label": "盘坐",
+  "from": 14,
+  "to": 14,
+  "hits": 1,
+  "points": 58,
+  "bones": [
+   "thigh_twist_01_r",
+   "crotch_mid",
+   "pelvis"
+  ],
+  "place": "静息时朝前、高 87 厘米",
+  "focus": [
+   -0.1659,
+   0.0564,
+   0.8371
+  ],
+  "view": "180:0",
+  "side_view": "210:30",
+  "visible": true,
+  "vertex": 7482,
+  "verdict": "",
+  "seen": ""
+ },
+ {
+  "no": 5,
+  "signal": "变薄",
+  "peak": -0.553,
+  "shown": "-55%",
+  "worst": 9,
+  "label": "深蹲 自转+25",
+  "from": 4,
+  "to": 15,
+  "hits": 12,
+  "points": 43,
+  "bones": [
+   "thigh_r",
+   "calf_r"
+  ],
+  "place": "静息时朝后、高 49 厘米",
+  "focus": [
+   -0.174,
+   -0.323,
+   1.0281
+  ],
+  "view": "341:31",
+  "side_view": "341:31",
+  "visible": false,
+  "vertex": 7929,
+  "verdict": "",
+  "seen": ""
+ },
+ {
+  "no": 6,
+  "signal": "变薄",
+  "peak": -0.553,
+  "shown": "-55%",
+  "worst": 9,
+  "label": "深蹲 自转+25",
+  "from": 4,
+  "to": 27,
+  "hits": 15,
+  "points": 43,
+  "bones": [
+   "thigh_l",
+   "calf_l"
+  ],
+  "place": "静息时朝后、高 49 厘米",
+  "focus": [
+   0.174,
+   -0.323,
+   1.0281
+  ],
+  "view": "19:31",
+  "side_view": "19:31",
+  "visible": false,
+  "vertex": 1611,
+  "verdict": "",
+  "seen": ""
+ },
+ {
+  "no": 7,
+  "signal": "变薄",
+  "peak": -0.571,
+  "shown": "-57%",
+  "worst": 9,
+  "label": "深蹲 自转+25",
+  "from": 4,
+  "to": 15,
+  "hits": 12,
+  "points": 38,
+  "bones": [
+   "calf_r",
+   "thigh_r"
+  ],
+  "place": "静息时朝前、高 44 厘米",
+  "focus": [
+   -0.1835,
+   -0.3617,
+   1.0215
+  ],
+  "view": "330:0",
+  "side_view": "0:-30",
+  "visible": true,
+  "vertex": 8855,
+  "verdict": "",
+  "seen": ""
+ },
+ {
+  "no": 8,
+  "signal": "变薄",
+  "peak": -0.571,
+  "shown": "-57%",
+  "worst": 9,
+  "label": "深蹲 自转+25",
+  "from": 4,
+  "to": 27,
+  "hits": 15,
+  "points": 38,
+  "bones": [
+   "calf_l",
+   "thigh_l"
+  ],
+  "place": "静息时朝前、高 44 厘米",
+  "focus": [
+   0.1835,
+   -0.3617,
+   1.0215
+  ],
+  "view": "30:0",
+  "side_view": "0:-30",
+  "visible": true,
+  "vertex": 2537,
+  "verdict": "",
+  "seen": ""
+ },
+ {
+  "no": 9,
+  "signal": "变厚",
+  "peak": 0.318,
+  "shown": "+32%",
+  "worst": 21,
+  "label": "斜前抬80 自转+25",
+  "from": 18,
+  "to": 21,
+  "hits": 2,
+  "points": 2,
+  "bones": [
+   "crotch_mid"
+  ],
+  "place": "静息时朝右、高 78 厘米",
+  "focus": [
+   0.0265,
+   0.0095,
+   0.7848
+  ],
+  "view": "330:-60",
+  "side_view": "180:-60",
+  "visible": true,
+  "vertex": 764,
+  "verdict": "",
+  "seen": ""
+ },
+ {
+  "no": 10,
+  "signal": "整段",
+  "peak": 2.675,
+  "shown": "+267%",
+  "worst": 12,
+  "label": "M蹲 自转+25",
+  "from": 7,
+  "to": 12,
+  "hits": 6,
+  "points": 162,
+  "bones": [
+   "thigh_twist_01_r",
+   "thigh_twist_02_r",
+   "crotch_mid"
+  ],
+  "place": "静息时朝左后、高 78 厘米",
+  "focus": [
+   -0.1151,
+   0.0412,
+   0.8002
+  ],
+  "view": "240:-60",
+  "side_view": "330:-60",
+  "visible": true,
+  "vertex": 7187,
+  "verdict": "",
+  "seen": ""
+ },
+ {
+  "no": 11,
+  "signal": "整段",
+  "peak": 2.675,
+  "shown": "+267%",
+  "worst": 12,
+  "label": "M蹲 自转+25",
+  "from": 1,
+  "to": 21,
+  "hits": 14,
+  "points": 162,
+  "bones": [
+   "thigh_twist_01_l",
+   "thigh_twist_02_l",
+   "crotch_mid"
+  ],
+  "place": "静息时朝右后、高 78 厘米",
+  "focus": [
+   0.1151,
+   0.0412,
+   0.8002
+  ],
+  "view": "120:-60",
+  "side_view": "30:-60",
+  "visible": true,
+  "vertex": 842,
+  "verdict": "",
+  "seen": ""
+ },
+ {
+  "no": 12,
+  "signal": "整段",
+  "peak": 1.825,
+  "shown": "+182%",
+  "worst": 19,
+  "label": "斜前抬80 自转-25",
+  "from": 19,
+  "to": 19,
+  "hits": 1,
+  "points": 322,
+  "bones": [
+   "thigh_twist_02_l",
+   "thigh_twist_01_l",
+   "thigh_l"
+  ],
+  "place": "静息时朝右后、高 78 厘米",
+  "focus": [
+   0.0825,
+   0.0392,
+   0.7628
+  ],
+  "view": "240:-60",
+  "side_view": "330:-60",
+  "visible": true,
+  "vertex": 842,
+  "verdict": "",
+  "seen": ""
+ },
+ {
+  "no": 13,
+  "signal": "整段",
+  "peak": -0.745,
+  "shown": "-75%",
+  "worst": 13,
+  "label": "盘坐 自转-25",
+  "from": 4,
+  "to": 15,
+  "hits": 4,
+  "points": 144,
+  "bones": [
+   "thigh_twist_01_l",
+   "crotch_mid",
+   "thigh_twist_02_l"
+  ],
+  "place": "静息时朝左前、高 82 厘米",
+  "focus": [
+   0.178,
+   0.043,
+   0.7961
+  ],
+  "view": "180:-30",
+  "side_view": "150:0",
+  "visible": true,
+  "vertex": 1072,
+  "verdict": "",
+  "seen": ""
+ },
+ {
+  "no": 14,
+  "signal": "整段",
+  "peak": -0.745,
+  "shown": "-75%",
+  "worst": 13,
+  "label": "盘坐 自转-25",
+  "from": 4,
+  "to": 15,
+  "hits": 4,
+  "points": 144,
+  "bones": [
+   "thigh_twist_01_r",
+   "crotch_mid",
+   "thigh_twist_02_r"
+  ],
+  "place": "静息时朝右前、高 82 厘米",
+  "focus": [
+   -0.178,
+   0.043,
+   0.7961
+  ],
+  "view": "180:-30",
+  "side_view": "210:0",
+  "visible": true,
+  "vertex": 7398,
+  "verdict": "",
+  "seen": ""
+ },
+ {
+  "no": 15,
+  "signal": "整段",
+  "peak": 0.398,
+  "shown": "+40%",
+  "worst": 7,
+  "label": "深蹲 自转-25",
+  "from": 1,
+  "to": 27,
+  "hits": 18,
+  "points": 133,
+  "bones": [
+   "thigh_l",
+   "thigh_twist_02_l"
+  ],
+  "place": "静息时朝前、高 52 厘米",
+  "focus": [
+   0.1705,
+   -0.309,
+   1.0793
+  ],
+  "view": "60:60",
+  "side_view": "30:30",
+  "visible": true,
+  "vertex": 2525,
+  "verdict": "",
+  "seen": ""
+ },
+ {
+  "no": 16,
+  "signal": "整段",
+  "peak": 0.398,
+  "shown": "+40%",
+  "worst": 7,
+  "label": "深蹲 自转-25",
+  "from": 4,
+  "to": 15,
+  "hits": 12,
+  "points": 133,
+  "bones": [
+   "thigh_r",
+   "thigh_twist_02_r"
+  ],
+  "place": "静息时朝前、高 52 厘米",
+  "focus": [
+   -0.1705,
+   -0.309,
+   1.0793
+  ],
+  "view": "300:60",
+  "side_view": "330:30",
+  "visible": true,
+  "vertex": 8843,
+  "verdict": "",
+  "seen": ""
+ },
+ {
+  "no": 17,
+  "signal": "整段",
+  "peak": -0.665,
+  "shown": "-66%",
+  "worst": 13,
+  "label": "盘坐 自转-25",
+  "from": 4,
+  "to": 15,
+  "hits": 8,
+  "points": 8,
+  "bones": [
+   "pelvis"
+  ],
+  "place": "静息时朝左、高 81 厘米",
+  "focus": [
+   -0.0117,
+   0.1105,
+   0.8127
+  ],
+  "view": "120:-30",
+  "side_view": "90:-60",
+  "visible": true,
+  "vertex": 7242,
+  "verdict": "",
+  "seen": ""
+ },
+ {
+  "no": 18,
+  "signal": "尖坑",
+  "peak": 5.634,
+  "shown": "+5.6 mm",
+  "worst": 9,
+  "label": "深蹲 自转+25",
+  "from": 1,
+  "to": 30,
+  "hits": 20,
+  "points": 5,
+  "bones": [
+   "pelvis"
+  ],
+  "place": "静息时朝前、高 90 厘米",
+  "focus": [
+   0.0271,
+   -0.0859,
+   0.9245
+  ],
+  "view": "0:-30",
+  "side_view": "30:-60",
+  "visible": true,
+  "vertex": 759,
+  "verdict": "",
+  "seen": ""
+ },
+ {
+  "no": 19,
+  "signal": "尖坑",
+  "peak": 5.634,
+  "shown": "+5.6 mm",
+  "worst": 9,
+  "label": "深蹲 自转+25",
+  "from": 4,
+  "to": 15,
+  "hits": 12,
+  "points": 5,
+  "bones": [
+   "pelvis"
+  ],
+  "place": "静息时朝前、高 90 厘米",
+  "focus": [
+   -0.0271,
+   -0.0859,
+   0.9245
+  ],
+  "view": "0:-30",
+  "side_view": "330:-60",
+  "visible": true,
+  "vertex": 7116,
+  "verdict": "",
+  "seen": ""
+ },
+ {
+  "no": 20,
+  "signal": "尖坑",
+  "peak": -7.972,
+  "shown": "-8.0 mm",
+  "worst": 24,
+  "label": "后伸25 自转+25",
+  "from": 13,
+  "to": 27,
+  "hits": 9,
+  "points": 2,
+  "bones": [
+   "pelvis"
+  ],
+  "place": "静息时朝右后、高 78 厘米",
+  "focus": [
+   0.0244,
+   0.1115,
+   0.7966
+  ],
+  "view": "240:-60",
+  "side_view": "210:-30",
+  "visible": true,
+  "vertex": 767,
+  "verdict": "",
+  "seen": ""
+ },
+ {
+  "no": 21,
+  "signal": "尖坑",
+  "peak": 4.251,
+  "shown": "+4.3 mm",
+  "worst": 12,
+  "label": "M蹲 自转+25",
+  "from": 4,
+  "to": 15,
+  "hits": 7,
+  "points": 3,
+  "bones": [
+   "pelvis"
+  ],
+  "place": "静息时朝右、高 86 厘米",
+  "focus": [
+   -0.1809,
+   0.1112,
+   0.8687
+  ],
+  "view": "270:0",
+  "side_view": "300:-30",
+  "visible": true,
+  "vertex": 7108,
+  "verdict": "",
+  "seen": ""
+ },
+ {
+  "no": 22,
+  "signal": "尖坑",
+  "peak": 4.087,
+  "shown": "+4.1 mm",
+  "worst": 16,
+  "label": "侧抬60 自转-25",
+  "from": 4,
+  "to": 21,
+  "hits": 15,
+  "points": 3,
+  "bones": [
+   "pelvis",
+   "thigh_twist_01_l"
+  ],
+  "place": "静息时朝左、高 92 厘米",
+  "focus": [
+   0.178,
+   0.0564,
+   0.9212
+  ],
+  "view": "55:-39",
+  "side_view": "55:-39",
+  "visible": false,
+  "vertex": 1116,
+  "verdict": "",
+  "seen": ""
+ },
+ {
+  "no": 23,
+  "signal": "尖坑",
+  "peak": -3.893,
+  "shown": "-3.9 mm",
+  "worst": 13,
+  "label": "盘坐 自转-25",
+  "from": 7,
+  "to": 18,
+  "hits": 5,
+  "points": 3,
+  "bones": [
+   "thigh_twist_01_l"
+  ],
+  "place": "静息时朝左、高 92 厘米",
+  "focus": [
+   0.1269,
+   0.0482,
+   0.8117
+  ],
+  "view": "210:-30",
+  "side_view": "180:0",
+  "visible": true,
+  "vertex": 856,
+  "verdict": "",
+  "seen": ""
+ },
+ {
+  "no": 24,
+  "signal": "尖坑",
+  "peak": -3.893,
+  "shown": "-3.9 mm",
+  "worst": 13,
+  "label": "盘坐 自转-25",
+  "from": 7,
+  "to": 15,
+  "hits": 4,
+  "points": 3,
+  "bones": [
+   "thigh_twist_01_r"
+  ],
+  "place": "静息时朝右、高 92 厘米",
+  "focus": [
+   -0.1269,
+   0.0482,
+   0.8117
+  ],
+  "view": "150:-30",
+  "side_view": "180:0",
+  "visible": true,
+  "vertex": 7201,
+  "verdict": "",
+  "seen": ""
+ },
+ {
+  "no": 25,
+  "signal": "尖坑",
+  "peak": 5.676,
+  "shown": "+5.7 mm",
+  "worst": 21,
+  "label": "斜前抬80 自转+25",
+  "from": 1,
+  "to": 21,
+  "hits": 21,
+  "points": 1,
+  "bones": [
+   "pelvis"
+  ],
+  "place": "静息时朝左、高 97 厘米",
+  "focus": [
+   0.1681,
+   -0.0181,
+   0.9682
+  ],
+  "view": "66:-28",
+  "side_view": "66:-28",
+  "visible": false,
+  "vertex": 872,
+  "verdict": "",
+  "seen": ""
+ },
+ {
+  "no": 26,
+  "signal": "拉伸",
+  "peak": 4.88,
+  "shown": "5.9 倍",
+  "worst": 13,
+  "label": "盘坐 自转-25",
+  "from": 10,
+  "to": 15,
+  "hits": 5,
+  "points": 174,
+  "bones": [
+   "thigh_twist_01_l",
+   "pelvis",
+   "crotch_mid"
+  ],
+  "place": "静息时朝右后、高 78 厘米",
+  "focus": [
+   0.0774,
+   -0.0032,
+   0.8543
+  ],
+  "view": "300:-60",
+  "side_view": "30:-60",
+  "visible": true,
+  "vertex": 845,
+  "verdict": "",
+  "seen": ""
+ },
+ {
+  "no": 27,
+  "signal": "拉伸",
+  "peak": 4.88,
+  "shown": "5.9 倍",
+  "worst": 13,
+  "label": "盘坐 自转-25",
+  "from": 10,
+  "to": 15,
+  "hits": 5,
+  "points": 174,
+  "bones": [
+   "thigh_twist_01_r",
+   "pelvis",
+   "crotch_mid"
+  ],
+  "place": "静息时朝左后、高 78 厘米",
+  "focus": [
+   -0.0655,
+   0.0463,
+   0.8302
+  ],
+  "view": "30:-60",
+  "side_view": "300:-60",
+  "visible": true,
+  "vertex": 7160,
+  "verdict": "",
+  "seen": ""
+ },
+ {
+  "no": 28,
+  "signal": "拉伸",
+  "peak": 4.383,
+  "shown": "5.4 倍",
+  "worst": 7,
+  "label": "深蹲 自转-25",
+  "from": 4,
+  "to": 12,
+  "hits": 7,
+  "points": 112,
+  "bones": [
+   "thigh_twist_01_r",
+   "pelvis",
+   "crotch_mid"
+  ],
+  "place": "静息时朝左后、高 78 厘米",
+  "focus": [
+   -0.0414,
+   0.0474,
+   0.7952
+  ],
+  "view": "60:-60",
+  "side_view": "150:-60",
+  "visible": true,
+  "vertex": 7160,
+  "verdict": "",
+  "seen": ""
+ },
+ {
+  "no": 29,
+  "signal": "拉伸",
+  "peak": 4.383,
+  "shown": "5.4 倍",
+  "worst": 7,
+  "label": "深蹲 自转-25",
+  "from": 1,
+  "to": 21,
+  "hits": 13,
+  "points": 112,
+  "bones": [
+   "thigh_twist_01_l",
+   "pelvis",
+   "crotch_mid"
+  ],
+  "place": "静息时朝右后、高 77 厘米",
+  "focus": [
+   0.0414,
+   0.0474,
+   0.7952
+  ],
+  "view": "300:-60",
+  "side_view": "210:-60",
+  "visible": true,
+  "vertex": 815,
+  "verdict": "",
+  "seen": ""
+ },
+ {
+  "no": 30,
+  "signal": "拉伸",
+  "peak": 2.636,
+  "shown": "3.6 倍",
+  "worst": 18,
+  "label": "侧抬60 自转+25",
+  "from": 16,
+  "to": 18,
+  "hits": 3,
+  "points": 67,
+  "bones": [
+   "thigh_twist_01_l",
+   "crotch_mid",
+   "pelvis"
+  ],
+  "place": "静息时朝右、高 76 厘米",
+  "focus": [
+   0.0875,
+   0.0419,
+   0.7527
+  ],
+  "view": "240:-60",
+  "side_view": "330:-60",
+  "visible": true,
+  "vertex": 1076,
+  "verdict": "",
+  "seen": ""
+ },
+ {
+  "no": 31,
+  "signal": "拉伸",
+  "peak": 2.291,
+  "shown": "3.3 倍",
+  "worst": 4,
+  "label": "端坐 自转-25",
+  "from": 4,
+  "to": 7,
+  "hits": 3,
+  "points": 35,
+  "bones": [
+   "pelvis",
+   "crotch_mid",
+   "thigh_twist_01_r"
+  ],
+  "place": "静息时朝左前、高 80 厘米",
+  "focus": [
+   -0.0435,
+   -0.0528,
+   0.8509
+  ],
+  "view": "30:60",
+  "side_view": "30:30",
+  "visible": true,
+  "vertex": 7147,
+  "verdict": "",
+  "seen": ""
+ },
+ {
+  "no": 32,
+  "signal": "拉伸",
+  "peak": 2.291,
+  "shown": "3.3 倍",
+  "worst": 4,
+  "label": "端坐 自转-25",
+  "from": 4,
+  "to": 7,
+  "hits": 3,
+  "points": 35,
+  "bones": [
+   "pelvis",
+   "crotch_mid",
+   "thigh_twist_01_l"
+  ],
+  "place": "静息时朝前、高 81 厘米",
+  "focus": [
+   0.0435,
+   -0.0528,
+   0.8509
+  ],
+  "view": "330:60",
+  "side_view": "330:30",
+  "visible": true,
+  "vertex": 800,
+  "verdict": "",
+  "seen": ""
+ },
+ {
+  "no": 33,
+  "signal": "拉伸",
+  "peak": 2.59,
+  "shown": "3.6 倍",
+  "worst": 7,
+  "label": "深蹲 自转-25",
+  "from": 4,
+  "to": 15,
+  "hits": 12,
+  "points": 23,
+  "bones": [
+   "thigh_r"
+  ],
+  "place": "静息时朝前、高 53 厘米",
+  "focus": [
+   -0.207,
+   -0.2723,
+   1.065
+  ],
+  "view": "270:60",
+  "side_view": "300:30",
+  "visible": true,
+  "vertex": 7846,
+  "verdict": "",
+  "seen": ""
+ }
+]

@@ -1,0 +1,302 @@
+[
+ {
+  "no": 1,
+  "signal": "变薄",
+  "peak": -0.358,
+  "shown": "-36%",
+  "worst": -50,
+  "label": "",
+  "from": -50,
+  "to": -40,
+  "hits": 2,
+  "points": 17,
+  "bones": [
+   "calf_l"
+  ],
+  "place": "静息时朝后、高 1 厘米",
+  "focus": [
+   0.0484,
+   0.0981,
+   0.0214
+  ],
+  "view": "180:-30",
+  "side_view": "150:0",
+  "visible": true,
+  "vertex": 5221,
+  "verdict": "",
+  "seen": ""
+ },
+ {
+  "no": 2,
+  "signal": "变薄",
+  "peak": -0.427,
+  "shown": "-43%",
+  "worst": -50,
+  "label": "",
+  "from": -50,
+  "to": -40,
+  "hits": 2,
+  "points": 12,
+  "bones": [
+   "foot_l"
+  ],
+  "place": "静息时朝上、高 6 厘米",
+  "focus": [
+   0.0397,
+   0.0294,
+   0.0222
+  ],
+  "view": "0:0",
+  "side_view": "330:-30",
+  "visible": true,
+  "vertex": 4914,
+  "verdict": "",
+  "seen": ""
+ },
+ {
+  "no": 3,
+  "signal": "整段",
+  "peak": -0.315,
+  "shown": "-32%",
+  "worst": -50,
+  "label": "",
+  "from": -50,
+  "to": -20,
+  "hits": 4,
+  "points": 155,
+  "bones": [
+   "foot_l"
+  ],
+  "place": "静息时朝下、高 1 厘米",
+  "focus": [
+   0.0705,
+   0.0628,
+   -0.0203
+  ],
+  "view": "150:0",
+  "side_view": "180:30",
+  "visible": true,
+  "vertex": 5070,
+  "verdict": "",
+  "seen": ""
+ },
+ {
+  "no": 4,
+  "signal": "整段",
+  "peak": 0.217,
+  "shown": "+22%",
+  "worst": 40,
+  "label": "",
+  "from": 20,
+  "to": 40,
+  "hits": 3,
+  "points": 156,
+  "bones": [
+   "foot_l"
+  ],
+  "place": "静息时朝下、高 1 厘米",
+  "focus": [
+   0.0654,
+   -0.0453,
+   0.0609
+  ],
+  "view": "30:-60",
+  "side_view": "0:-30",
+  "visible": true,
+  "vertex": 5070,
+  "verdict": "",
+  "seen": ""
+ },
+ {
+  "no": 5,
+  "signal": "整段",
+  "peak": -0.167,
+  "shown": "-17%",
+  "worst": -20,
+  "label": "",
+  "from": -20,
+  "to": -10,
+  "hits": 2,
+  "points": 279,
+  "bones": [
+   "calf_l",
+   "foot_l"
+  ],
+  "place": "静息时朝后、高 4 厘米",
+  "focus": [
+   0.0444,
+   0.0964,
+   0.0458
+  ],
+  "view": "180:30",
+  "side_view": "210:0",
+  "visible": true,
+  "vertex": 5241,
+  "verdict": "",
+  "seen": ""
+ },
+ {
+  "no": 6,
+  "signal": "整段",
+  "peak": 0.134,
+  "shown": "+13%",
+  "worst": 20,
+  "label": "",
+  "from": 20,
+  "to": 20,
+  "hits": 1,
+  "points": 125,
+  "bones": [
+   "foot_l",
+   "calf_l"
+  ],
+  "place": "静息时朝左、高 3 厘米",
+  "focus": [
+   0.0734,
+   -0.0015,
+   0.0418
+  ],
+  "view": "90:0",
+  "side_view": "120:30",
+  "visible": true,
+  "vertex": 5333,
+  "verdict": "",
+  "seen": ""
+ },
+ {
+  "no": 7,
+  "signal": "整段",
+  "peak": 0.134,
+  "shown": "+13%",
+  "worst": 20,
+  "label": "",
+  "from": 20,
+  "to": 20,
+  "hits": 1,
+  "points": 15,
+  "bones": [
+   "calf_l"
+  ],
+  "place": "静息时朝后、高 4 厘米",
+  "focus": [
+   0.0445,
+   0.0876,
+   0.0258
+  ],
+  "view": "180:30",
+  "side_view": "210:0",
+  "visible": true,
+  "vertex": 5244,
+  "verdict": "",
+  "seen": ""
+ },
+ {
+  "no": 8,
+  "signal": "整段",
+  "peak": -0.304,
+  "shown": "-30%",
+  "worst": -50,
+  "label": "",
+  "from": -50,
+  "to": -20,
+  "hits": 4,
+  "points": 2,
+  "bones": [
+   "ball_l"
+  ],
+  "place": "静息时朝前、高 1 厘米",
+  "focus": [
+   0.0338,
+   0.0101,
+   -0.0879
+  ],
+  "view": "0:-60",
+  "side_view": "90:-60",
+  "visible": true,
+  "vertex": 5995,
+  "verdict": "",
+  "seen": ""
+ },
+ {
+  "no": 9,
+  "signal": "整段",
+  "peak": 0.203,
+  "shown": "+20%",
+  "worst": 40,
+  "label": "",
+  "from": 30,
+  "to": 40,
+  "hits": 2,
+  "points": 2,
+  "bones": [
+   "ball_l"
+  ],
+  "place": "静息时朝前、高 1 厘米",
+  "focus": [
+   0.0205,
+   -0.1111,
+   0.1246
+  ],
+  "view": "0:30",
+  "side_view": "330:0",
+  "visible": true,
+  "vertex": 5995,
+  "verdict": "",
+  "seen": ""
+ },
+ {
+  "no": 10,
+  "signal": "整段",
+  "peak": -0.081,
+  "shown": "-8%",
+  "worst": -10,
+  "label": "",
+  "from": -10,
+  "to": -10,
+  "hits": 1,
+  "points": 3,
+  "bones": [
+   "calf_l"
+  ],
+  "place": "静息时朝后、高 2 厘米",
+  "focus": [
+   0.044,
+   0.0961,
+   0.0252
+  ],
+  "view": "180:0",
+  "side_view": "210:-30",
+  "visible": true,
+  "vertex": 5013,
+  "verdict": "",
+  "seen": ""
+ },
+ {
+  "no": 11,
+  "signal": "拉伸",
+  "peak": 1.069,
+  "shown": "2.1 倍",
+  "worst": 40,
+  "label": "",
+  "from": 30,
+  "to": 40,
+  "hits": 2,
+  "points": 18,
+  "bones": [
+   "calf_l",
+   "foot_l"
+  ],
+  "place": "静息时朝下、高 1 厘米",
+  "focus": [
+   0.0449,
+   0.0179,
+   0.018
+  ],
+  "view": "330:-60",
+  "side_view": "0:-30",
+  "visible": true,
+  "vertex": 5415,
+  "verdict": "",
+  "seen": ""
+ }
+]

@@ -1,0 +1,57 @@
+{
+  "blend_reopen_no_autoexec": {
+    "verts": 13345,
+    "faces": 13334,
+    "quads": 13334,
+    "shape_keys": 0,
+    "bones_total": 122,
+    "bones_deform": 113,
+    "drivers": 145,
+    "actions": [
+      "QA_Showcase_12s",
+      "QA_Walk_Cycle_InPlace"
+    ],
+    "frame1_rest_err_mm": 0.0002,
+    "switch_max_delta_mm": {
+      "sw_shoulder_clavicle": 9.84,
+      "sw_elbow_bicep": 4.52,
+      "sw_hip_glute_quad": 31.02,
+      "sw_knee_calf": 3.05,
+      "sw_torso_breast": 6.7,
+      "sw_wrist_ankle": 0.76
+    },
+    "all_switches_off_finite": true,
+    "all_switches_off_squat_bbox_m": [
+      0.666,
+      0.923,
+      1.034
+    ]
+  },
+  "fbx_reimport": {
+    "meshes": 1,
+    "mesh_names": [
+      "RETOPO"
+    ],
+    "verts": 13345,
+    "faces": 13334,
+    "vgroups": 113,
+    "bones": 114,
+    "actions": 2,
+    "anim_f1_to_f46_max_disp_mm": 833.6
+  },
+  "glb_reimport": {
+    "glb_binary_meshes": [
+      "RETOPO_Mesh"
+    ],
+    "body_meshes": 1,
+    "mesh_names": [
+      "RETOPO"
+    ],
+    "verts": 13345,
+    "faces": 26668,
+    "vgroups": 113,
+    "bones": 113,
+    "actions": 2,
+    "anim_f1_to_f46_max_disp_mm": 834.2
+  }
+}

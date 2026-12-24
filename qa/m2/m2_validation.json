@@ -1,0 +1,109 @@
+{
+  "proportions": {
+    "object": "Target_Body_HighPoly",
+    "H_ref_m": 1.68,
+    "topology": {
+      "verts": 204201,
+      "faces": 204160,
+      "quads": 204160,
+      "tris": 0,
+      "ngons": 0
+    },
+    "z_min_m": 0.0,
+    "z_max_m": 1.47171,
+    "symmetry": {
+      "mean_mm": 0.0,
+      "p95_mm": 0.0,
+      "max_mm": 0.0
+    },
+    "crotch_z_m": 0.792,
+    "crotch_ratio": 0.4714,
+    "measurements_pct_H": {
+      "shoulder_bideltoid_w": 30.51,
+      "shoulder_z_ratio": 0.77,
+      "upper_arm_circ": 20.38,
+      "upper_arm_diam": 7.15,
+      "chest_w": 32.36,
+      "chest_d": 15.53,
+      "chest_circ": 111.35,
+      "waist_w": 13.77,
+      "waist_d": 9.76,
+      "waist_circ": 39.08,
+      "hip_max_w": 24.52,
+      "glute_max_d": 15.57,
+      "hip_circ": 80.48,
+      "single_thigh_max_w": 11.89,
+      "single_thigh_max_d": 14.5,
+      "single_thigh_circ": 42.17,
+      "knee_circ": 18.48,
+      "calf_max_circ": 22.29,
+      "ankle_min_circ": 11.29
+    },
+    "ratios": {
+      "waist_to_hip_w": 0.562,
+      "shoulder_to_waist_w": 2.215,
+      "shoulder_to_hip_w": 1.244,
+      "thigh_to_ankle_circ": 3.737
+    }
+  },
+  "boundary_edges": 80,
+  "non_manifold": 0,
+  "slice_normal_checks": [
+    {
+      "slice": "ankle_L",
+      "z": 0.11,
+      "n_verts": 1217,
+      "mean_outward_dot": 0.982,
+      "inverted_pct": 0.0
+    },
+    {
+      "slice": "calf_L",
+      "z": 0.33,
+      "n_verts": 837,
+      "mean_outward_dot": 0.969,
+      "inverted_pct": 0.0
+    },
+    {
+      "slice": "mid_quad_L",
+      "z": 0.66,
+      "n_verts": 414,
+      "mean_outward_dot": 0.931,
+      "inverted_pct": 0.0
+    },
+    {
+      "slice": "glute_fold",
+      "z": 0.76,
+      "n_verts": 1120,
+      "mean_outward_dot": 0.53,
+      "inverted_pct": 8.57
+    },
+    {
+      "slice": "glute_max",
+      "z": 0.85,
+      "n_verts": 1039,
+      "mean_outward_dot": 0.776,
+      "inverted_pct": 0.0
+    },
+    {
+      "slice": "waist_abs",
+      "z": 1.04,
+      "n_verts": 1075,
+      "mean_outward_dot": 0.815,
+      "inverted_pct": 0.0
+    },
+    {
+      "slice": "back_lats",
+      "z": 1.24,
+      "n_verts": 4141,
+      "mean_outward_dot": 0.557,
+      "inverted_pct": 13.76
+    },
+    {
+      "slice": "deltoid_L",
+      "z": 1.33,
+      "n_verts": 303,
+      "mean_outward_dot": 0.817,
+      "inverted_pct": 0.0
+    }
+  ]
+}

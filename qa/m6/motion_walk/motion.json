@@ -1,0 +1,93 @@
+{
+ "loop": true,
+ "fps": 24.0,
+ "frames": [
+  1,
+  49
+ ],
+ "ground_mm": -0.0,
+ "in_place": true,
+ "swing": [
+  {
+   "side": "左脚",
+   "frames": [
+    33,
+    1
+   ],
+   "mid_low_mm": 31.9
+  },
+  {
+   "side": "右脚",
+   "frames": [
+    9,
+    25
+   ],
+   "mid_low_mm": 31.9
+  }
+ ],
+ "pelvis": {
+  "range_mm": 28.0,
+  "dips": [
+   4,
+   28
+  ],
+  "lands": [
+   2,
+   26
+  ]
+ },
+ "skin": [
+  {
+   "frame": 25,
+   "mm": 5.49,
+   "bones": "thigh_r"
+  },
+  {
+   "frame": 1,
+   "mm": 5.49,
+   "bones": "thigh_l"
+  },
+  {
+   "frame": 49,
+   "mm": 5.49,
+   "bones": "thigh_l"
+  },
+  {
+   "frame": 6,
+   "mm": 4.57,
+   "bones": "thigh_twist_01_r"
+  },
+  {
+   "frame": 30,
+   "mm": 4.57,
+   "bones": "thigh_twist_01_l"
+  }
+ ],
+ "joints": [
+  {
+   "frame": 30,
+   "mm": 24.2,
+   "bone": "aux_popliteal_l"
+  },
+  {
+   "frame": 6,
+   "mm": 24.2,
+   "bone": "aux_popliteal_r"
+  },
+  {
+   "frame": 25,
+   "mm": 21.0,
+   "bone": "aux_popliteal_r"
+  },
+  {
+   "frame": 1,
+   "mm": 21.0,
+   "bone": "aux_popliteal_l"
+  },
+  {
+   "frame": 49,
+   "mm": 21.0,
+   "bone": "aux_popliteal_l"
+  }
+ ]
+}

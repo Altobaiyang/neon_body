@@ -1,0 +1,32 @@
+{
+ "mesh": "RETOPO",
+ "armature": "Rig_Rikke",
+ "sheets": [
+  {
+   "frame": 1,
+   "mode": "clay",
+   "level": "cage",
+   "page": 1,
+   "views": [
+    "front",
+    "back",
+    "top",
+    "bottom"
+   ],
+   "file": "sheet_f00001_clay_p1.png"
+  },
+  {
+   "frame": 1,
+   "mode": "cage",
+   "level": "cage",
+   "page": 1,
+   "views": [
+    "front",
+    "back",
+    "top",
+    "bottom"
+   ],
+   "file": "sheet_f00001_cage_p1.png"
+  }
+ ]
+}

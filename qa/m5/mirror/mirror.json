@@ -1,0 +1,29 @@
+{
+ "one_sided": {
+  "骨": [],
+  "顶点组": [],
+  "形态键": [],
+  "修改器": [],
+  "骨架上的开关": []
+ },
+ "weights": [],
+ "posed": [
+  {
+   "no": 1,
+   "peak_mm": 5.28,
+   "worst": 28,
+   "label": "upperarm_l.z=60",
+   "points": 80,
+   "bones": [
+    "spine_05",
+    "clavicle_l",
+    "spine_04"
+   ],
+   "girth_here": 0.215,
+   "girth_there": 0.205,
+   "vertex": 190,
+   "seen": "",
+   "verdict": ""
+  }
+ ]
+}
