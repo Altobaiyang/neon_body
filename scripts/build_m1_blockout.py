@@ -323,11 +323,11 @@ def reshape_to_rikkecarine(V0, F, adj, masks, neck_ring, mirror_idx, tier="stand
     sx_pts = [
         1.00,                  # feet/ankles/calves scaled locally around leg_cx in Step 4
         1.03,                  # anatomical knee condyle width
-        1.09 * cfg["quad"],    # mid-thigh keeps natural inner thigh closure
-        1.17 * cfg["hip"],     # crotch/trochanter smooth blend
-        1.22 * cfg["hip"],     # hip peak (~24.7% H)
-        1.37 * cfg["waist"],   # iliac crest / smooth oblique sweep
-        1.65 * cfg["waist"],   # sweet-spot athletic waist (~15.5% H, ~260mm — strong core, clear X-taper!)
+        1.08 * cfg["quad"],    # mid-thigh keeps natural inner thigh closure
+        1.24 * cfg["hip"],     # smooth lower-hip / trochanter curve (restores round athletic width ~396mm)
+        1.325 * cfg["hip"],    # smooth rounded athletic hip peak (~23.6% H, ~396mm, WHR ~0.65)
+        1.31 * cfg["waist"],   # v3.2: gradual iliac crest curve (eliminates boxy upper-hip shelf!)
+        1.65 * cfg["waist"],   # sweet-spot athletic waist (~15.5% H, ~258mm — strong core, clear X-taper!)
         1.48 * cfg["torso"],   # solid lower ribcage (smooth transition into lats, no sharp step!)
         1.35 * cfg["torso"],   # chest / broad athletic back
         1.24 * cfg["sh"],      # shoulder girdle / clavicles
@@ -475,16 +475,27 @@ def reshape_to_rikkecarine(V0, F, adj, masks, neck_ring, mirror_idx, tier="stand
     ax = np.abs(x)
     sx = np.where(x >= 0.0, 1.0, -1.0)
 
-    # 4a. TALL, FULL, SILKY-ROUND GLUTEUS MAXIMUS + MEDIUS
-    f_post = smoothstep(-0.020, 0.052, y) * m_body
-    f_gmax_z = asym_gauss(z, 0.842, 0.088, 0.122) * smoothstep(0.67, 0.76, z) * smoothstep(1.06, 0.95, z)
-    f_gcheek = smoothstep(0.006, 0.052, ax) * smoothstep(0.24, 0.13, ax)
-    V[:, 1] += 0.046 * cfg["glute"] * f_gmax_z * f_post * f_gcheek
+    # 4a. TALL, FULL, SILKY-ROUND GLUTEUS MAXIMUS + MEDIUS (v3: smooth rounded dome, ZERO square corner!)
+    f_post = smoothstep(-0.010, 0.075, y) * m_body
+    f_gmax_z = asym_gauss(z, 0.842, 0.088, 0.125) * smoothstep(0.67, 0.76, z) * smoothstep(1.06, 0.94, z)
+    f_gcheek = smoothstep(0.006, 0.052, ax) * smoothstep(0.215, 0.095, ax)
+    V[:, 1] += 0.042 * cfg["glute"] * f_gmax_z * f_post * f_gcheek
 
-    # Upper-outer glute medius shelf blending seamlessly into oblique/iliac crest
-    f_gmed = gauss(z, 0.915, 0.070) * smoothstep(0.055, 0.145, ax) * smoothstep(-0.02, 0.05, y) * m_body
-    V[:, 0] += sx * (0.011 * cfg["glute"] * f_gmed)
-    V[:, 1] += 0.015 * cfg["glute"] * f_gmed * smoothstep(0.00, 0.05, y)
+    # Broad, wrap-around glute medius / iliac sweep (v3: eliminates sharp upper-outer shelf & 3/4 corner!)
+    f_gmed = gauss(z, 0.895, 0.085) * smoothstep(0.055, 0.155, ax) * smoothstep(-0.055, 0.065, y) * m_body
+    V[:, 0] += sx * (0.005 * cfg["glute"] * f_gmed)
+    V[:, 1] += 0.006 * cfg["glute"] * f_gmed * smoothstep(-0.010, 0.070, y)
+
+    # Smooth anterior pelvic dome fill (v3.2: fills Z=810-835 anterior groin dip so belly->pelvis->thigh flows seamlessly!)
+    f_ant_pelvis = (
+        gauss(z, 0.822, 0.078)
+        * smoothstep(0.69, 0.77, z)
+        * smoothstep(0.98, 0.89, z)
+        * smoothstep(0.165, 0.020, ax)
+        * smoothstep(-0.005, -0.060, y)
+        * m_body
+    )
+    V[:, 1] -= 0.028 * f_ant_pelvis
 
     # Natural central gluteal cleft & clean gluteal fold at z=0.760
     f_cleft = gauss(ax, 0.0, 0.013) * gauss(z, 0.842, 0.072) * smoothstep(0.04, 0.09, y) * m_body
@@ -519,22 +530,22 @@ def reshape_to_rikkecarine(V0, F, adj, masks, neck_ring, mirror_idx, tier="stand
     dx_out = np.abs(V[:, 0]) - leg_cx
     dy_front = -(V[:, 1] - leg_cy)
 
-    # (1) SIGNATURE SWEEPING VASTUS LATERALIS (smoothly tapering down to lateral femoral condyle!)
-    f_vlat_z = asym_gauss(z, 0.665, 0.132, 0.115) * smoothstep(0.43, 0.52, z) * smoothstep(0.95, 0.81, z) * m_body
-    f_vlat_dir = smoothstep(-0.025, 0.030, dx_out) * smoothstep(-0.055, 0.015, dy_front)
-    V[:, 0] += sx * (0.028 * cfg["quad"] * f_vlat_z * f_vlat_dir)
-    V[:, 1] -= 0.010 * cfg["quad"] * f_vlat_z * f_vlat_dir
+    # (1) SIGNATURE SWEEPING VASTUS LATERALIS (v3.2: sleek continuous hip->quad arc, ZERO lower-outer bulge!)
+    f_vlat_z = asym_gauss(z, 0.680, 0.130, 0.105) * smoothstep(0.44, 0.54, z) * smoothstep(0.88, 0.75, z) * m_body
+    f_vlat_dir = smoothstep(-0.025, 0.035, dx_out) * smoothstep(-0.055, 0.015, dy_front)
+    V[:, 0] += sx * (0.012 * cfg["quad"] * f_vlat_z * f_vlat_dir)
+    V[:, 1] -= 0.001 * cfg["quad"] * f_vlat_z * f_vlat_dir
 
-    # (2) PROUD ANTERIOR RECTUS FEMORIS (blends cleanly into suprapatellar tendon!)
-    f_rf_z = asym_gauss(z, 0.655, 0.125, 0.110) * smoothstep(0.45, 0.53, z) * smoothstep(0.88, 0.78, z) * m_body
+    # (2) ATHLETIC ANTERIOR RECTUS FEMORIS (v3.2: natural -10mm sweep so front thigh flows seamlessly from groin!)
+    f_rf_z = asym_gauss(z, 0.655, 0.130, 0.115) * smoothstep(0.45, 0.53, z) * smoothstep(0.86, 0.74, z) * m_body
     f_rf_dir = smoothstep(-0.015, 0.030, dy_front) * gauss(dx_out, 0.005, 0.058)
-    V[:, 1] -= 0.029 * cfg["quad"] * f_rf_z * f_rf_dir
+    V[:, 1] -= 0.010 * cfg["quad"] * f_rf_z * f_rf_dir
 
     # (3) TEARDROP VMO (inner quad above knee)
     f_vmo_z = gauss(z, 0.556, 0.052) * m_body
     f_vmo_dir = smoothstep(0.015, -0.024, dx_out) * smoothstep(-0.015, 0.026, dy_front)
     V[:, 0] -= sx * (0.015 * cfg["quad"] * f_vmo_z * f_vmo_dir)
-    V[:, 1] -= 0.016 * cfg["quad"] * f_vmo_z * f_vmo_dir
+    V[:, 1] -= 0.015 * cfg["quad"] * f_vmo_z * f_vmo_dir
 
     # (4) FULL NATURAL UPPER-INNER THIGH / ADDUCTORS
     f_add_z = asym_gauss(z, 0.715, 0.108, 0.065) * smoothstep(0.48, 0.59, z) * smoothstep(0.84, 0.77, z) * m_body
@@ -568,6 +579,73 @@ def reshape_to_rikkecarine(V0, F, adj, masks, neck_ring, mirror_idx, tier="stand
     # Medial gastrocnemius slightly lower (z=0.320) with clean feminine athletic sweep
     f_calf_med = asym_gauss(z, 0.320, 0.084, 0.064) * smoothstep(0.15, 0.24, z) * smoothstep(0.45, 0.38, z) * m_body
     V[:, 0] -= sx * (0.005 * cfg["quad"] * f_calf_med * smoothstep(0.010, -0.028, dx_out))
+
+    # ------------------------------------------------------------------
+    # STEP 4c (v3.2): Anatomical Polar-Elliptical Hip & Upper-Thigh Cross-Section Rounding!
+    # Eliminates boxy superellipse corners AND blunt Z=800 lateral diamond tip while preserving exact
+    # waist (z>=1.03 untouched), mid-thigh/knee (z<=0.64 untouched), full glute dome, and ~396mm athletic hip width!
+    # ------------------------------------------------------------------
+    # Gentle softening at Z=800 so widest hip peaks organically at Z=850-875 without narrowing overall width
+    f_z800_soft = gauss(z, 0.802, 0.036) * smoothstep(0.165, 0.205, np.abs(V[:, 0])) * m_body
+    V[:, 0] -= sx * (0.002 * f_z800_soft)
+
+    z_now = V[:, 2]
+    ax_now = np.abs(V[:, 0])
+    z_env = np.linspace(0.72, 1.04, 33)
+    rx_e, yf_e, yb_e = [], [], []
+    for ze in z_env:
+        sel_e = (np.abs(z_now - ze) < 0.016) & (m_body > 0.5) & (ax_now < 0.255)
+        if np.any(sel_e):
+            rx_e.append(float(ax_now[sel_e].max()))
+            yf_e.append(float(V[sel_e, 1].min()))
+            yb_e.append(float(V[sel_e, 1].max()))
+        else:
+            rx_e.append(0.195)
+            yf_e.append(-0.09)
+            yb_e.append(0.16)
+    rx_e = np.array(rx_e)
+    yf_e = np.array(yf_e)
+    yb_e = np.array(yb_e)
+    for _ in range(4):
+        rx_e = np.convolve(np.pad(rx_e, 1, mode="edge"), [0.25, 0.5, 0.25], mode="valid")
+        yf_e = np.convolve(np.pad(yf_e, 1, mode="edge"), [0.25, 0.5, 0.25], mode="valid")
+        yb_e = np.convolve(np.pad(yb_e, 1, mode="edge"), [0.25, 0.5, 0.25], mode="valid")
+
+    rx_v = np.interp(z_now, z_env, rx_e)
+    yf_v = np.interp(z_now, z_env, yf_e)
+    yb_v = np.interp(z_now, z_env, yb_e)
+    ymid_v = 0.5 * (yf_v + yb_v)
+    ry_v = np.maximum(0.05, 0.5 * (yb_v - yf_v))
+
+    # Normalized elliptical radius: <= 1.0 inside smooth oval (incl. cleft/crotch/cardinals), > 1.0 ONLY at boxy corners!
+    u_x = ax_now / (rx_v + 1e-9)
+    u_y = (V[:, 1] - ymid_v) / (ry_v + 1e-9)
+    r_ell = np.sqrt(u_x * u_x + u_y * u_y)
+
+    # Smooth target envelope: front-to-side (u_y < 0) smoothly rounded to 0.992; back-to-side (u_y > 0) lush 1.012
+    back_w = smoothstep(-0.25, 0.25, u_y)
+    r_target = 0.992 * (1.0 - back_w) + 1.012 * back_w
+
+    w_hip_round = m_body * smoothstep(0.73, 0.82, z_now) * smoothstep(1.035, 0.955, z_now)
+    excess = np.maximum(0.0, r_ell - r_target)
+    blend_dir = 0.95 * (1.0 - back_w) + 0.88 * back_w
+    r_new = r_ell - (w_hip_round * blend_dir) * excess
+    rad_scale = np.where(r_ell > 1e-6, r_new / (r_ell + 1e-12), 1.0)
+    V[:, 0] = V[:, 0] * rad_scale
+    V[:, 1] = ymid_v + (V[:, 1] - ymid_v) * rad_scale
+
+    # Gentle local Taubin fairing strictly within hip transition band (z=0.72..1.00) to polish normal continuity
+    V = enforce_symmetry(V, mirror_idx)
+    hip_fair_m = m_body * smoothstep(0.70, 0.80, V[:, 2]) * smoothstep(1.03, 0.95, V[:, 2])
+    # Protect gluteal cleft & crotch crease from being smoothed out
+    hip_fair_m *= (1.0 - smoothstep(0.045, 0.015, np.abs(V[:, 0])) * smoothstep(0.04, 0.10, V[:, 1]))
+    hip_fair_m *= (1.0 - smoothstep(0.055, 0.020, np.abs(V[:, 0])) * smoothstep(0.83, 0.78, V[:, 2]))
+    for _ in range(3):
+        avg1 = np.array([V[nb].mean(axis=0) if nb else V[i] for i, nb in enumerate(adj)])
+        V = V + (0.30 * hip_fair_m)[:, None] * (avg1 - V)
+        avg2 = np.array([V[nb].mean(axis=0) if nb else V[i] for i, nb in enumerate(adj)])
+        V = V - (0.31 * hip_fair_m)[:, None] * (avg2 - V)
+    V = enforce_symmetry(V, mirror_idx)
 
     # ------------------------------------------------------------------
     # STEP 5: Sculpted Bodybuilding Shoulders & Arms

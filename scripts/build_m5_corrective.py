@@ -211,16 +211,16 @@ def main():
         ("aux_elbow_fold",     "lowerarm",          (0.268,  0.014, 1.178), (0.036, 0.034, 0.036), 0.34, "arm_only"),
 
         # --- Group 3: Hip / Inguinal / High Glute / Sweeping Quad ---
-        ("aux_inguinal",       "thigh_twist_01",    (0.094, -0.070, 0.856), (0.056, 0.042, 0.044), 0.36, "pelvis_leg"),
-        ("aux_glute_lower",    "pelvis",            (0.098,  0.128, 0.822), (0.078, 0.068, 0.068), 0.44, "pelvis_leg"),
-        ("aux_hip_outer",      "thigh_twist_01",    (0.184,  0.016, 0.818), (0.066, 0.078, 0.078), 0.40, "pelvis_leg"),
+        ("aux_inguinal",       "thigh_twist_01",    (0.094, -0.078, 0.856), (0.056, 0.044, 0.044), 0.36, "pelvis_leg"),
+        ("aux_glute_lower",    "pelvis",            (0.098,  0.128, 0.822), (0.092, 0.076, 0.076), 0.40, "pelvis_leg"),
+        ("aux_hip_outer",      "pelvis",            (0.165,  0.015, 0.855), (0.095, 0.105, 0.095), 0.48, "pelvis_leg"),
         ("aux_quad_front",     "thigh_twist_02",    (0.104, -0.068, 0.652), (0.075, 0.065, 0.115), 0.42, "leg_only"),
 
         # --- Group 4: Knee & Contact-Gated Calves ---
-        # Patella parented to thigh so it glides cleanly along femoral trochlea (broad flat kneecap, ZERO 155° beak!)
-        ("aux_patella",        "thigh",             (0.056, -0.044, 0.486), (0.056, 0.042, 0.050), 0.42, "leg_only"),
-        # Full-width popliteal fold root fill (thigh-parented: -Z always pushes straight posterior into teardrop cavity!)
-        ("aux_popliteal",      "thigh",             (0.056,  0.088, 0.474), (0.072, 0.036, 0.044), 0.48, "knee_back"),
+        # Concentric half-angle knee helper (pivots at calf head, covers anterior+lateral+medial condyles -> ZERO 116-156° lateral pinch!)
+        ("aux_patella",        "thigh",             (0.056, -0.014, 0.476), (0.078, 0.072, 0.056), 0.52, "knee_front_lat"),
+        # Full-width popliteal fold root fill (bell-curved so 116-126° seals cleanly while 156° NEVER pokes out anterior/lateral!)
+        ("aux_popliteal",      "thigh",             (0.056,  0.088, 0.474), (0.078, 0.036, 0.044), 0.48, "knee_back"),
         ("aux_calf_out",       "calf",              (0.096,  0.072, 0.332), (0.048, 0.056, 0.080), 0.42, "leg_only"),
         ("aux_calf_in",        "calf",              (0.022,  0.072, 0.332), (0.040, 0.052, 0.078), 0.38, "leg_only"),
         ("aux_calf_rear",      "calf",              (0.056,  0.106, 0.330), (0.048, 0.042, 0.080), 0.42, "leg_only"),
@@ -229,9 +229,19 @@ def main():
         ("aux_lumbar",         "spine_02",          (0.050,  0.082, 1.032), (0.058, 0.048, 0.068), 0.34, "torso_only"),
 
         # --- Group 6: Wrist & Ankle/Heel ---
-        ("aux_wrist_vol",      "lowerarm_twist_02", (0.415,  0.018, 1.015), (0.030, 0.032, 0.032), 0.32, "arm_wrist"),
+        # Concentric half-angle wrist helper (pivots & centered right on carpal joint, strictly excludes finger/thumb weights!)
+        ("aux_wrist_vol",      "lowerarm_twist_02", (0.421,  0.022, 1.014), (0.028, 0.036, 0.036), 0.62, "arm_wrist"),
         ("aux_heel_ankle",     "foot",              (0.044,  0.092, 0.068), (0.038, 0.042, 0.048), 0.38, "leg_only"),
     ]
+
+    # Concentric half-angle helper bones inherit exact joint pivot & local axes from their target joint bone,
+    # while their weight patch stays centered at ctr_l (eliminates outboard-pivot shelves, lateral knee pinch, and wrist V-collapse!)
+    CONCENTRIC_PIVOT = {
+        "aux_hip_outer":   "thigh",
+        "aux_glute_lower": "thigh",
+        "aux_patella":     "calf",
+        "aux_wrist_vol":   "hand",
+    }
 
     # Add bones cleanly in EDIT mode
     col_aux = arm_data.collections.get("03_Corrective_Aux") or arm_data.collections.new("03_Corrective_Aux")
@@ -250,17 +260,22 @@ def main():
             bn = f"{base}_{sfx}"
             par_name = par_base if par_base in eb else f"{par_base}_{sfx}"
             assert par_name in eb, f"Missing parent bone {par_name}"
-            h = np.array([ctr_l[0] * sgn, ctr_l[1], ctr_l[2]], dtype=np.float64)
-            t = h + np.array([0.0, 0.0, 0.035], dtype=np.float64)
+            patch_ctr = np.array([ctr_l[0] * sgn, ctr_l[1], ctr_l[2]], dtype=np.float64)
             b = eb.new(bn)
-            b.head = Vector(h)
-            b.tail = Vector(t)
+            if base in CONCENTRIC_PIVOT:
+                ref_b = eb[f"{CONCENTRIC_PIVOT[base]}_{sfx}"]
+                b.head = ref_b.head.copy()
+                b.tail = ref_b.head + (ref_b.tail - ref_b.head).normalized() * 0.045
+                b.roll = ref_b.roll
+            else:
+                b.head = Vector(patch_ctr)
+                b.tail = Vector(patch_ctr + np.array([0.0, 0.0, 0.035], dtype=np.float64))
+                # World-aligned rest axes: +X = world +X, +Y = world +Z (UP), +Z = world -Y (FRONT)!
+                b.align_roll(Vector((0.0, -1.0, 0.0)))
             b.parent = eb[par_name]
             b.use_deform = True
-            # World-aligned rest axes: +X = world +X, +Y = world +Z (UP), +Z = world -Y (FRONT)!
-            b.align_roll(Vector((0.0, -1.0, 0.0)))
             col_aux.assign(b)
-            created_aux.append((bn, base, sfx, sgn, h, np.array(rad, dtype=np.float64), max_w, rtype))
+            created_aux.append((bn, base, sfx, sgn, patch_ctr, np.array(rad, dtype=np.float64), max_w, rtype))
 
     for sfx, sgn in (("l", 1.0), ("r", -1.0)):
         sc = eb[f"scapula_{sfx}"]
@@ -288,6 +303,11 @@ def main():
             if col is not None and g.weight > 1e-6:
                 W[v.index, col] = g.weight
 
+    finger_prefixes = ("thumb_", "index_", "middle_", "ring_", "pinky_")
+    f_cols = [j for j, nm in enumerate(b_names) if any(nm.startswith(p) for p in finger_prefixes)]
+    has_finger = (W[:, f_cols].sum(axis=1) > 0.02) if f_cols else np.zeros(n_v, dtype=bool)
+    has_finger |= has_finger[mir]
+
     def get_region_mask(rtype, sgn):
         same_side = (V[:, 0] * sgn > 0.0005)
         arm_s = is_arm_l if sgn > 0 else is_arm_r
@@ -298,19 +318,22 @@ def main():
         if rtype == "torso_only":
             return is_torso & same_side
         elif rtype == "torso_sh":
-            return (is_torso | (arm_s & (V[:, 2] > 1.255))) & (~arm_o) & (~hand_s) & (V[:, 0] * sgn > 0.01) & (V[:, 2] > 1.14)
+            # Smooth Gaussian taper across axilla crease (no hard z>1.255 knife between v610 & v630!)
+            return (is_torso | arm_s) & (~arm_o) & (~hand_s) & (V[:, 0] * sgn > 0.01) & (V[:, 2] > 1.14)
         elif rtype == "sh_arm":
             return (arm_s | ((V[:, 0] * sgn > 0.13) & (V[:, 2] > 1.245))) & (~arm_o) & (~hand_s)
         elif rtype == "arm_only":
             return arm_s & (~hand_s)
         elif rtype == "arm_wrist":
-            return arm_s
+            return arm_s & (~has_finger) & (V[:, 0] * sgn < 0.448)
         elif rtype == "pelvis_leg":
             return (is_torso | leg_s) & (~leg_o) & (~is_arm_l) & (~is_arm_r) & same_side & (V[:, 2] < 0.98)
         elif rtype == "leg_only":
             return leg_s & same_side
+        elif rtype == "knee_front_lat":
+            return leg_s & same_side & (V[:, 1] < 0.062)
         elif rtype == "knee_back":
-            return leg_s & same_side & (V[:, 1] > 0.055)
+            return leg_s & same_side & (V[:, 1] > 0.050)
         return same_side
 
     # Wider, smoother scapula patch (prevents z=124cm boundary spike!)
@@ -535,29 +558,32 @@ def main():
 
         # --- GROUP 3: sw_hip_glute_quad ---
         th_vars = [("rx", th, "ROT_X"), ("rz", th, "ROT_Z")]
-        hf_expr = "min(2.2, max(0.0, rx))"
+        # v3.1: raise flexion saturation ceiling from 1.9 rad (109°) -> 2.55 rad (146°) so SQ120/LIFT135 keep rounding!
+        hf_expr = "min(2.65, max(0.0, rx))"
         he_expr = "min(0.8, max(0.0, -rx))"
         ha_expr = f"min(1.5, max(0.0, {s_str}*rz))"
-        hf_norm = f"min(1.0, ({hf_expr}) / 1.9)"
-        ha_norm = f"min(1.0, ({ha_expr}) / 1.2)"
+        hf_norm = f"min(1.0, ({hf_expr}) / 2.55)"
+        ha_norm = f"min(1.0, ({ha_expr}) / 1.15)"
 
         p_ig = pb[f"aux_inguinal_{sfx}"]
-        set_driver(p_ig, "location", 2, f"sw * (-0.0065 * ({hf_norm}))", arm_obj, "sw_hip_glute_quad", th_vars)
-        set_driver(p_ig, "location", 1, f"sw * (0.0045 * ({hf_norm}))", arm_obj, "sw_hip_glute_quad", th_vars)
+        set_driver(p_ig, "location", 2, f"sw * (-0.0085 * ({hf_norm}))", arm_obj, "sw_hip_glute_quad", th_vars)
+        set_driver(p_ig, "location", 1, f"sw * (0.0055 * ({hf_norm}))", arm_obj, "sw_hip_glute_quad", th_vars)
 
+        # v3.3: Concentric femoral-head glute & outer-hip helpers (identical pivot & axes to thigh -> ZERO ABD64 shelf & LIFT135 pinpoint!)
         p_gl = pb[f"aux_glute_lower_{sfx}"]
-        set_driver(p_gl, "location", 2, f"sw * (-0.0115 * ({hf_norm}) - 0.007 * ({ha_norm}) + 0.004 * ({he_expr}))", arm_obj, "sw_hip_glute_quad", th_vars)
-        set_driver(p_gl, "location", 1, f"sw * (-0.0065 * ({hf_norm}) + 0.004 * ({ha_norm}))", arm_obj, "sw_hip_glute_quad", th_vars)
-        set_driver(p_gl, "location", 0, f"sw * ({s_str}) * (0.0055 * ({hf_norm}) + 0.006 * ({ha_norm}))", arm_obj, "sw_hip_glute_quad", th_vars)
-        set_driver(p_gl, "scale", 2, f"1.0 + sw * (0.075 * ({hf_norm}) + 0.04 * ({ha_norm}))", arm_obj, "sw_hip_glute_quad", th_vars)
+        set_driver(p_gl, "rotation_euler", 0, f"sw * (0.28 * ({hf_expr}) - 0.12 * ({he_expr}))", arm_obj, "sw_hip_glute_quad", th_vars)
+        set_driver(p_gl, "rotation_euler", 2, f"sw * (0.28 * rz)", arm_obj, "sw_hip_glute_quad", th_vars)
+        set_driver(p_gl, "scale", 0, f"1.0 + sw * (0.055 * ({hf_norm}) + 0.045 * ({ha_norm}))", arm_obj, "sw_hip_glute_quad", th_vars)
+        set_driver(p_gl, "scale", 2, f"1.0 + sw * (0.095 * ({hf_norm}) + 0.045 * ({ha_norm}))", arm_obj, "sw_hip_glute_quad", th_vars)
 
         p_ho = pb[f"aux_hip_outer_{sfx}"]
-        set_driver(p_ho, "location", 0, f"sw * ({s_str}) * (0.0075 * ({hf_norm}) + 0.0065 * ({ha_norm}))", arm_obj, "sw_hip_glute_quad", th_vars)
-        set_driver(p_ho, "location", 2, f"sw * (-0.004 * ({hf_norm}))", arm_obj, "sw_hip_glute_quad", th_vars)
-        set_driver(p_ho, "scale", 0, f"1.0 + sw * (0.06 * ({hf_norm}) + 0.05 * ({ha_norm}))", arm_obj, "sw_hip_glute_quad", th_vars)
+        set_driver(p_ho, "rotation_euler", 0, f"sw * (0.48 * max(-0.8, min(2.65, rx)))", arm_obj, "sw_hip_glute_quad", th_vars)
+        set_driver(p_ho, "rotation_euler", 2, f"sw * (0.48 * max(-1.5, min(1.5, rz)))", arm_obj, "sw_hip_glute_quad", th_vars)
+        set_driver(p_ho, "scale", 0, f"1.0 + sw * (0.055 * ({hf_norm}) + 0.065 * ({ha_norm}))", arm_obj, "sw_hip_glute_quad", th_vars)
+        set_driver(p_ho, "scale", 2, f"1.0 + sw * (0.050 * ({hf_norm}) + 0.040 * ({ha_norm}))", arm_obj, "sw_hip_glute_quad", th_vars)
 
         q_vars = [("hrx", th, "ROT_X"), ("krx", ca, "ROT_X")]
-        q_drive = "min(1.0, 0.55*max(0.0, hrx)/1.8 + 0.55*max(0.0, -krx)/2.2)"
+        q_drive = "min(1.0, 0.55*max(0.0, hrx)/2.2 + 0.55*max(0.0, -krx)/2.2)"
         p_qf = pb[f"aux_quad_front_{sfx}"]
         set_driver(p_qf, "location", 2, f"sw * (0.0085 * ({q_drive}))", arm_obj, "sw_hip_glute_quad", q_vars)
         set_driver(p_qf, "location", 0, f"sw * ({s_str}) * (0.0045 * ({q_drive}))", arm_obj, "sw_hip_glute_quad", q_vars)
@@ -571,17 +597,17 @@ def main():
         pre_c = f"min(1.0, ({kf_expr}) / 1.57)"
         post_c = f"min(1.0, max(0.0, ({kf_expr}) - 1.57) / 0.96)"
 
-        # Broad flat anterior patella (thigh-parented: glides gently down femoral trochlea, broadens X, flattens Z -> ZERO 155° beak!)
+        # v3.3: Concentric half-angle knee condyle helper (pivots at calf head, rot_x = 0.48 * krx -> ZERO 116-156° lateral V-pinch & ZERO 155° beak!)
         p_pt = pb[f"aux_patella_{sfx}"]
-        set_driver(p_pt, "location", 2, f"sw * (-0.0055 * ({kf_norm}))", arm_obj, "sw_knee_calf", ca_vars)
-        set_driver(p_pt, "location", 1, f"sw * (-0.0110 * ({kf_norm}))", arm_obj, "sw_knee_calf", ca_vars)
-        set_driver(p_pt, "scale", 0, f"1.0 + sw * (0.14 * ({kf_norm}))", arm_obj, "sw_knee_calf", ca_vars)
-        set_driver(p_pt, "scale", 1, f"1.0 + sw * (0.06 * ({kf_norm}))", arm_obj, "sw_knee_calf", ca_vars)
+        set_driver(p_pt, "rotation_euler", 0, f"sw * (0.48 * min(0.0, max(-2.75, krx)))", arm_obj, "sw_knee_calf", ca_vars)
+        set_driver(p_pt, "scale", 0, f"1.0 + sw * (0.075 * ({kf_norm}))", arm_obj, "sw_knee_calf", ca_vars)
+        set_driver(p_pt, "scale", 2, f"1.0 + sw * (0.055 * ({kf_norm}))", arm_obj, "sw_knee_calf", ca_vars)
 
-        # Popliteal fossa (thigh-parented: -Z = world +Y posterior directly into trapped fold void; ramps fully by 95°!)
-        pop_k = f"min(1.0, ({kf_expr}) / 1.65)"
+        # v3.3: Bell-curved popliteal fill: full push at 95-126° (seals squat f165 & 126° folds cleanly),
+        # eases off smoothly by 62% toward 156° so posterior fold wall NEVER pokes out anterior/lateral contour!
+        pop_k = f"min(1.0, ({kf_expr}) / 1.55) * (1.0 - 0.62 * min(1.0, max(0.0, ({kf_expr}) - 2.15) / 0.55))"
         p_pp = pb[f"aux_popliteal_{sfx}"]
-        set_driver(p_pp, "location", 2, f"sw * (-0.024 * ({pop_k}))", arm_obj, "sw_knee_calf", ca_vars)
+        set_driver(p_pp, "location", 2, f"sw * (-0.025 * ({pop_k}))", arm_obj, "sw_knee_calf", ca_vars)
         set_driver(p_pp, "location", 1, f"sw * (-0.008 * ({pop_k}))", arm_obj, "sw_knee_calf", ca_vars)
 
         p_co = pb[f"aux_calf_out_{sfx}"]
@@ -611,11 +637,14 @@ def main():
         set_driver(p_bm, "location", 2, f"sw * (-0.0075 * min(1.0, ({el_expr})/2.0) - 0.0025 * ({hug_gate}))", arm_obj, "sw_torso_breast", ua_vars)
 
         # --- GROUP 6: sw_wrist_ankle ---
+        # v3.3: Concentric half-angle wrist bridge (pivots at hand head, rot_x=0.50*rx & rot_z=0.50*rz + radial carpal volume -> ZERO Z±60° V-collapse!)
         ha_vars = [("rx", ha, "ROT_X"), ("rz", ha, "ROT_Z")]
-        w_mag = "min(1.2, abs(rx) + abs(rz))"
+        w_mag = "min(1.3, abs(rx) + abs(rz))"
         p_wv = pb[f"aux_wrist_vol_{sfx}"]
-        set_driver(p_wv, "scale", 1, f"1.0 + sw * (0.09 * ({w_mag}))", arm_obj, "sw_wrist_ankle", ha_vars)
-        set_driver(p_wv, "scale", 2, f"1.0 + sw * (0.09 * ({w_mag}))", arm_obj, "sw_wrist_ankle", ha_vars)
+        set_driver(p_wv, "rotation_euler", 0, f"sw * (0.50 * max(-1.4, min(1.4, rx)))", arm_obj, "sw_wrist_ankle", ha_vars)
+        set_driver(p_wv, "rotation_euler", 2, f"sw * (0.50 * max(-1.4, min(1.4, rz)))", arm_obj, "sw_wrist_ankle", ha_vars)
+        set_driver(p_wv, "scale", 0, f"1.0 + sw * (0.14 * ({w_mag}))", arm_obj, "sw_wrist_ankle", ha_vars)
+        set_driver(p_wv, "scale", 2, f"1.0 + sw * (0.16 * ({w_mag}))", arm_obj, "sw_wrist_ankle", ha_vars)
 
         fo_vars = [("rx", fo, "ROT_X")]
         pf_expr = "min(1.0, max(0.0, -rx))"
@@ -624,19 +653,21 @@ def main():
         set_driver(p_ha, "location", 2, f"sw * (-0.0075 * ({pf_expr}) + 0.003 * ({df_expr}))", arm_obj, "sw_wrist_ankle", fo_vars)
         set_driver(p_ha, "scale", 2, f"1.0 + sw * (0.08 * ({pf_expr}))", arm_obj, "sw_wrist_ankle", fo_vars)
 
-    # --- CENTER BONE: crotch_mid dual-hip driver (TQ-146 / PB-142!) ---
+    # --- CENTER BONE: crotch_mid dual-hip + single-leg max driver (TQ-146 / PB-142!) ---
     cm_vars = [
         ("hlx", "thigh_l", "ROT_X"),
         ("hrx", "thigh_r", "ROT_X"),
         ("hlz", "thigh_l", "ROT_Z"),
         ("hrz", "thigh_r", "ROT_Z"),
     ]
-    h_flex_avg = "0.5 * (min(2.2, max(0.0, hlx)) + min(2.2, max(0.0, hrx)))"
+    h_fl = "min(2.55, max(0.0, hlx))"
+    h_fr = "min(2.55, max(0.0, hrx))"
+    h_flex_mix = f"(0.55 * max(({h_fl}), ({h_fr})) + 0.45 * 0.5 * (({h_fl}) + ({h_fr})))"
     h_abd_avg = "0.5 * (min(1.4, max(0.0, hlz)) + min(1.4, max(0.0, -hrz)))"
     p_cm = pb["crotch_mid"]
-    set_driver(p_cm, "location", 2, f"sw * (-0.011 * ({h_flex_avg}) - 0.004 * ({h_abd_avg}))", arm_obj, "sw_hip_glute_quad", cm_vars)
-    set_driver(p_cm, "location", 1, f"sw * (-0.006 * ({h_flex_avg}) - 0.003 * ({h_abd_avg}))", arm_obj, "sw_hip_glute_quad", cm_vars)
-    set_driver(p_cm, "rotation_euler", 0, f"sw * (-0.22 * ({h_flex_avg}))", arm_obj, "sw_hip_glute_quad", cm_vars)
+    set_driver(p_cm, "location", 2, f"sw * (-0.011 * ({h_flex_mix}) - 0.004 * ({h_abd_avg}))", arm_obj, "sw_hip_glute_quad", cm_vars)
+    set_driver(p_cm, "location", 1, f"sw * (-0.006 * ({h_flex_mix}) - 0.003 * ({h_abd_avg}))", arm_obj, "sw_hip_glute_quad", cm_vars)
+    set_driver(p_cm, "rotation_euler", 0, f"sw * (-0.22 * ({h_flex_mix}))", arm_obj, "sw_hip_glute_quad", cm_vars)
 
     bpy.ops.object.mode_set(mode="OBJECT")
 

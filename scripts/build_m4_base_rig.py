@@ -510,10 +510,10 @@ def compute_clean_linear_skinning(retopo_obj, arm_obj, P_hand_aligned, hand_weig
 
     sh_hops_l = bfs_hops("LOOP_shoulder_L", 7)
     sh_hops_r = bfs_hops("LOOP_shoulder_R", 7)
-    wr_hops_l = bfs_hops("LOOP_wrist_L", 2)
-    wr_hops_r = bfs_hops("LOOP_wrist_R", 2)
-    hip_hops_l = bfs_hops("LOOP_thigh_top_L", 4)
-    hip_hops_r = bfs_hops("LOOP_thigh_top_R", 4)
+    wr_hops_l = bfs_hops("LOOP_wrist_L", 5)
+    wr_hops_r = bfs_hops("LOOP_wrist_R", 5)
+    hip_hops_l = bfs_hops("LOOP_thigh_top_L", 7)
+    hip_hops_r = bfs_hops("LOOP_thigh_top_R", 7)
 
     print(
         f"[M4 Topology Masks] arm_L={int(is_arm_l.sum())}, hand_L={int(is_hand_l.sum())}, "
@@ -567,20 +567,20 @@ def compute_clean_linear_skinning(retopo_obj, arm_obj, P_hand_aligned, hand_weig
 
         allowed = np.ones(n_v, dtype=bool)
         if nm.startswith("hand_"):
-            allowed = (is_hand_l | (wr_hops_l <= 1)) if side > 0 else (is_hand_r | (wr_hops_r <= 1))
-            sigma = 0.030
+            allowed = (is_hand_l | (wr_hops_l <= 4)) if side > 0 else (is_hand_r | (wr_hops_r <= 4))
+            sigma = 0.036
         elif "upperarm" in nm or "lowerarm" in nm:
             arm_s = is_arm_l if side > 0 else is_arm_r
             sh_s = sh_hops_l if side > 0 else sh_hops_r
             wr_s = wr_hops_l if side > 0 else wr_hops_r
             hand_s = is_hand_l if side > 0 else is_hand_r
             if "upperarm_twist_01" in nm:
-                # Wide cliff-free 4-ring deltoid/axilla overlap (removes z=1.235 weight cliff!)
-                allowed = (arm_s & (~hand_s)) | ((sh_s <= 4) & (V[:, 0] * side > 0.115) & (V[:, 2] > 1.185))
-                sigma = 0.056
+                # Smoothly reach down axilla (z>1.208) and taper BEFORE final smoothing -> ZERO 9.6x weight cliff & ZERO walk spike!
+                allowed = (arm_s & (~hand_s)) | ((sh_s <= 5) & (V[:, 0] * side > 0.130) & (V[:, 2] > 1.208))
+                sigma = 0.060
             elif "lowerarm_twist_02" in nm:
-                allowed = (arm_s & (~hand_s)) | (wr_s <= 1)
-                sigma = 0.036
+                allowed = (arm_s & (~hand_s)) | (wr_s <= 2)
+                sigma = 0.042
             else:
                 allowed = arm_s & (~hand_s)
                 sigma = 0.038
@@ -591,7 +591,7 @@ def compute_clean_linear_skinning(retopo_obj, arm_obj, P_hand_aligned, hand_weig
             # Wide 5-ring deltoid fade without arm-shaft leak (eliminates rolled-cuff step & f96 zigzag shelf!)
             allowed = (
                 (V[:, 0] * side > -0.01)
-                & (V[:, 2] > 1.185)
+                & (V[:, 2] > 1.195)
                 & (~is_hand_l)
                 & (~is_hand_r)
                 & (~arm_opp)
@@ -605,40 +605,46 @@ def compute_clean_linear_skinning(retopo_obj, arm_obj, P_hand_aligned, hand_weig
             leg_s = is_leg_l if side > 0 else is_leg_r
             hip_s = hip_hops_l if side > 0 else hip_hops_r
             if "thigh_twist_01" in nm:
-                allowed = (leg_s | ((hip_s <= 4) & (V[:, 0] * side >= -0.0005) & (V[:, 2] < 0.96))) & (~is_arm_l) & (~is_arm_r)
-                sigma = 0.055
+                # Smooth pelvis/trochanter overlap strictly below bony iliac crest (z<0.915 -> ZERO ABD64 waist pinch!)
+                allowed = (leg_s | ((hip_s <= 5) & (V[:, 0] * side >= -0.0005) & (V[:, 2] < 0.915))) & (~is_arm_l) & (~is_arm_r)
+                sigma = 0.060
             elif "thigh_twist_02" in nm:
                 allowed = leg_s & (V[:, 2] < 0.86)
-                sigma = 0.046
+                sigma = 0.048
             elif "thigh" in nm:
-                # Tighter knee transition so thigh_l does not leak 80-100mm down calf_l!
-                allowed = leg_s & (V[:, 2] < 0.84) & (V[:, 2] > 0.435)
-                sigma = 0.036
+                # Clean knee condyle transition without leaking down calf (strictly stripped <0.420 below!)
+                allowed = leg_s & (V[:, 2] < 0.84) & (V[:, 2] > 0.432)
+                sigma = 0.040
             elif "calf" in nm:
                 allowed = leg_s & (V[:, 2] < 0.525)
-                sigma = 0.034
+                sigma = 0.038
             else:
                 allowed = leg_s & (V[:, 2] < 0.52)
                 sigma = 0.025
         elif nm == "crotch_mid":
-            allowed = (np.abs(V[:, 0]) < 0.036) & (V[:, 2] > 0.74) & (V[:, 2] < 0.86)
-            sigma = 0.026
+            # Smooth narrow perineal bridge (zero thigh bleed & smooth low-back gluteal cleft transition!)
+            allowed = (np.abs(V[:, 0]) < 0.022) & (V[:, 2] > 0.785) & (V[:, 2] < 0.842)
+            sigma = 0.020
         elif nm == "pelvis":
             allowed = (
                 (~is_arm_l)
                 & (~is_arm_r)
-                & (V[:, 2] > 0.72)
+                & (V[:, 2] > 0.745)
                 & (V[:, 2] < 1.04)
-                & ((~(is_leg_l | is_leg_r)) | (hip_hops_l <= 3) | (hip_hops_r <= 3))
+                & ((~(is_leg_l | is_leg_r)) | (hip_hops_l <= 4) | (hip_hops_r <= 4))
             )
-            sigma = 0.075
+            sigma = 0.082
         elif nm == "spine_05":
             allowed = (
                 ((~is_arm_l) & (~is_arm_r) & (~is_leg_l) & (~is_leg_r) & (V[:, 2] > 1.12))
-                | ((sh_hops_l <= 2) & (V[:, 2] > 1.21))
-                | ((sh_hops_r <= 2) & (V[:, 2] > 1.21))
+                | ((sh_hops_l <= 2) & (V[:, 2] > 1.225))
+                | ((sh_hops_r <= 2) & (V[:, 2] > 1.225))
             )
             sigma = 0.068
+        elif nm == "spine_03":
+            # Keep spine_03 strictly below axilla (z<1.175) so MAX_INF=4 never evicts upperarm_twist_01/aux_axilla_rear on posterior axilla!
+            allowed = (~is_arm_l) & (~is_arm_r) & (~is_leg_l) & (~is_leg_r) & (V[:, 2] > 0.86) & (V[:, 2] < 1.175)
+            sigma = 0.064
         elif nm.startswith("spine_"):
             allowed = (~is_arm_l) & (~is_arm_r) & (~is_leg_l) & (~is_leg_r) & (V[:, 2] > 0.86)
             sigma = 0.068
@@ -651,18 +657,21 @@ def compute_clean_linear_skinning(retopo_obj, arm_obj, P_hand_aligned, hand_weig
         score = np.exp(-0.5 * (d / sigma) ** 2) / ((d + 0.008) ** 2.2)
         if nm.startswith("breast_"):
             score *= 0.82
+        elif nm == "crotch_mid":
+            score *= 0.35
         W[:, j] = np.where(allowed, score, 0.0)
 
-    # Transfer EXACT v016 ICP-aligned finger & palm weights onto left hand (then mirrored to right hand -> 0 islands!)
+    # Transfer EXACT v016 ICP-aligned finger & palm weights onto left hand (smooth carpal ramp strictly before thumb_01!)
     kd_h = KDTree(len(P_hand_aligned))
     for i, p in enumerate(P_hand_aligned):
         kd_h.insert(Vector(p), i)
     kd_h.balance()
     wr_l = np.array(arm_obj.data.bones["hand_l"].head_local[:])
     hand_l_indices = np.where(is_hand_l)[0]
+    finger_cols = [j for j, b in enumerate(skin_bones) if any(b.name.startswith(p) for p in FINGER_PREFIXES)]
     for vi in hand_l_indices:
         p = V[vi]
-        t_wr = float(smoothstep(wr_l[0] - 0.004, wr_l[0] + 0.018, p[0]))
+        t_wr = float(smoothstep(wr_l[0] + 0.002, wr_l[0] + 0.028, p[0]))
         _, hi, dist = kd_h.find(Vector(p))
         if dist < 0.028 and t_wr > 0.05:
             wmap = hand_weights_v016[hi]
@@ -683,20 +692,32 @@ def compute_clean_linear_skinning(retopo_obj, arm_obj, P_hand_aligned, hand_weig
         W[vi, int(np.argmin(dists))] = 1.0
     W /= W.sum(axis=1, keepdims=True)
 
-    # Topological graph smoothing across the ENTIRE body (only freeze distal hand core past wrist so fingers stay crisp!)
-    hand_core = (is_hand_l & (wr_hops_l >= 2)) | (is_hand_r & (wr_hops_r >= 2))
-    sh_collar = (sh_hops_l <= 6) | (sh_hops_r <= 6)
+    # Freeze distal hand & any finger/thumb vertex (strictly protects f046 fist thumb_x_finger=0!) while smoothing carpal wrist 3 rings!
+    has_finger_w = (W[:, finger_cols].sum(axis=1) > 0.03) if finger_cols else np.zeros(n_v, dtype=bool)
+    has_finger_w |= has_finger_w[mir]
+    hand_core = has_finger_w | (is_hand_l & (wr_hops_l >= 4)) | (is_hand_r & (wr_hops_r >= 4))
+    sh_collar = ((sh_hops_l <= 7) | (sh_hops_r <= 7)) & (V[:, 2] > 1.185)
+    hip_collar = ((hip_hops_l <= 5) | (hip_hops_r <= 5)) & (V[:, 2] > 0.745) & (V[:, 2] < 0.920)
+    wrist_collar = ((wr_hops_l <= 4) | (wr_hops_r <= 4)) & (~hand_core)
     knee_zone = (is_leg_l | is_leg_r) & (V[:, 2] > 0.36) & (V[:, 2] < 0.60)
-    for it in range(26):
+    for it in range(28):
+        # Smooth spatial ribcage taper BEFORE final 18 sh_collar passes -> ZERO axilla weight cliff & ZERO walk spike!
+        if it == 10:
+            for bn, sgn in (("upperarm_twist_01_l", 1.0), ("upperarm_twist_01_r", -1.0)):
+                if bn in b_idx:
+                    arm_s = is_arm_l if sgn > 0 else is_arm_r
+                    taper = smoothstep(1.190, 1.250, V[:, 2]) * smoothstep(0.132, 0.168, V[:, 0] * sgn)
+                    W[:, b_idx[bn]] = np.where(arm_s, W[:, b_idx[bn]], W[:, b_idx[bn]] * taper)
+            W /= np.maximum(W.sum(axis=1, keepdims=True), 1e-12)
         W_new = W.copy()
-        alpha = 0.45 if it < 6 else (0.28 if it < 10 else 0.40)
+        alpha = 0.45 if it < 6 else (0.30 if it < 10 else 0.40)
         for vi in range(n_v):
             if hand_core[vi]:
                 continue
-            if it >= 6 and knee_zone[vi]:
-                continue  # Keep knee bend crease crisp so thigh_l does not bleed 80mm down calf_l!
-            if it >= 10 and not sh_collar[vi]:
-                continue  # Extra 16 passes dedicated to silky-smooth 6-ring deltoid/axilla weight ramp!
+            if it >= 8 and knee_zone[vi]:
+                continue  # Clean 8-pass knee blend (pairs with concentric half-angle aux_patella!)
+            if it >= 10 and not (sh_collar[vi] or (it < 20 and (hip_collar[vi] or wrist_collar[vi]))):
+                continue  # Dedicated silky ramp on shoulder/axilla (18 passes), outer hip & carpal wrist (10 passes)!
             nb = adj[vi]
             if not nb:
                 continue
@@ -707,11 +728,29 @@ def compute_clean_linear_skinning(retopo_obj, arm_obj, P_hand_aligned, hand_weig
             if nb_use:
                 W_new[vi] = (1.0 - alpha) * W[vi] + alpha * W[nb_use].mean(axis=0)
         W = W_new
-    # Strip any tiny spine_01..04 bleed onto the arm shaft (keep spine_04 strictly off moving arm!)
+
+    # Strict anatomical leakage guards (post-smoothing, ONLY far outside smoothed transition zones -> ZERO weight cliffs!):
+    # 1. Strip any tiny spine_01..04 bleed onto the moving arm shaft, and spine_03 above z>1.195 lateral axilla
     for bn in ("spine_01", "spine_02", "spine_03", "spine_04"):
         if bn in b_idx:
             W[(is_arm_l & (sh_hops_l >= 2)) | (is_arm_r & (sh_hops_r >= 2)), b_idx[bn]] = 0.0
-    W /= W.sum(axis=1, keepdims=True)
+    if "spine_03" in b_idx:
+        W[(V[:, 2] > 1.195) & (np.abs(V[:, 0]) > 0.115), b_idx["spine_03"]] = 0.0
+    # 2. Strip any trace upperarm_twist_01 strictly far down torso ribcage (below smooth taper z<1.180!)
+    for bn, sgn in (("upperarm_twist_01_l", 1.0), ("upperarm_twist_01_r", -1.0)):
+        if bn in b_idx:
+            arm_s = is_arm_l if sgn > 0 else is_arm_r
+            W[(~arm_s) & (V[:, 2] < 1.180) & (V[:, 0] * sgn < 0.140), b_idx[bn]] = 0.0
+    # 3. Strip crotch_mid & pelvis leaks down the thighs (eliminates drooping V-wedge & 15cm pelvis thigh bleed!)
+    if "crotch_mid" in b_idx:
+        W[(V[:, 2] < 0.770) | (np.abs(V[:, 0]) > 0.036), b_idx["crotch_mid"]] = 0.0
+    if "pelvis" in b_idx:
+        W[(is_leg_l | is_leg_r) & (V[:, 2] < 0.730), b_idx["pelvis"]] = 0.0
+    # 4. Strip thigh_l/r below calf mid-zone (keeps calf 100% pre-90° rigid!)
+    for bn in ("thigh_l", "thigh_r"):
+        if bn in b_idx:
+            W[V[:, 2] < 0.420, b_idx[bn]] = 0.0
+    W /= np.maximum(W.sum(axis=1, keepdims=True), 1e-12)
 
     # Exact bilateral mirror symmetry (propagates clean left-hand ICP weights identically to right hand!)
     mir_b = np.arange(n_b)

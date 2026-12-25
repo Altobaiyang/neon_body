@@ -1,0 +1,23 @@
+{
+ "object": "RETOPO",
+ "mesh_mode": "control",
+ "subd": 2,
+ "images": [
+  "retopo_work/qa/v3_final/views_hip/front__wire.png",
+  "retopo_work/qa/v3_final/views_hip/back__wire.png",
+  "retopo_work/qa/v3_final/views_hip/left__wire.png",
+  "retopo_work/qa/v3_final/views_hip/right__wire.png",
+  "retopo_work/qa/v3_final/views_hip/oblique_fl__wire.png",
+  "retopo_work/qa/v3_final/views_hip/oblique_br__wire.png",
+  "retopo_work/qa/v3_final/views_hip/focus_RG_pelvis_glute_normal__wire.png",
+  "retopo_work/qa/v3_final/views_hip/focus_RG_pelvis_glute_oblique__wire.png",
+  "retopo_work/qa/v3_final/views_hip/front__subd.png",
+  "retopo_work/qa/v3_final/views_hip/back__subd.png",
+  "retopo_work/qa/v3_final/views_hip/left__subd.png",
+  "retopo_work/qa/v3_final/views_hip/right__subd.png",
+  "retopo_work/qa/v3_final/views_hip/oblique_fl__subd.png",
+  "retopo_work/qa/v3_final/views_hip/oblique_br__subd.png",
+  "retopo_work/qa/v3_final/views_hip/focus_RG_pelvis_glute_normal__subd.png",
+  "retopo_work/qa/v3_final/views_hip/focus_RG_pelvis_glute_oblique__subd.png"
+ ]
+}

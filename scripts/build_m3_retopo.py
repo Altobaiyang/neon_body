@@ -243,12 +243,205 @@ def project_to_highpoly_and_symmetrize(retopo_obj, target_obj):
     print(f"[M3 Project] ray_hits={ray_hits}, closest_fallback={cp_hits}, total={len(V)}")
 
 
+def compute_leg_side_masks(bm):
+    """Topologically partition left/right leg vertices below crotch (z < 0.78) so medial vertices never swap L/R tags."""
+    from collections import deque
+    n_v = len(bm.verts)
+    bm.verts.ensure_lookup_table()
+    leg_side = np.zeros(n_v, dtype=np.int8)  # +1 = L, -1 = R, 0 = torso/arms
+    for sgn in (1, -1):
+        dq = deque()
+        for v in bm.verts:
+            if v.co.z < 0.12 and v.co.x * sgn > 0.025:
+                leg_side[v.index] = sgn
+                dq.append(v)
+        while dq:
+            cur = dq.popleft()
+            for e in cur.link_edges:
+                ov = e.other_vert(cur)
+                if leg_side[ov.index] != 0:
+                    continue
+                if ov.co.z < 0.785 and ov.co.x * sgn > -0.008:
+                    leg_side[ov.index] = sgn
+                    dq.append(ov)
+    return leg_side
+
+
+def enforce_inner_knee_clearance_and_unfold_axilla(obj, min_half_gap=0.0021):
+    """Reproducibly enforce 4.2mm inner-knee clearance, unfold rest-pose axilla overlaps to 0, and guarantee SJ > 0.08."""
+    me = obj.data
+    V = np.array([v.co[:] for v in me.vertices], dtype=np.float64)
+    # Build mirror_idx from exact-symmetry pre-optimize snapshot when available (prevents
+    # asymmetric retopo_optimize projection failures in tight axilla from breaking mirror involution!)
+    V_ref = V
+    for snap in bpy.data.objects:
+        if snap.type == "MESH" and snap.name.startswith("RETOPO_S01_before_") and len(snap.data.vertices) == len(V):
+            V_ref = np.array([v.co[:] for v in snap.data.vertices], dtype=np.float64)
+            break
+    kd = KDTree(len(V_ref))
+    for i, p in enumerate(V_ref):
+        kd.insert(Vector(p), i)
+    kd.balance()
+    mirror_idx = np.zeros(len(V), dtype=np.int32)
+    for i, p in enumerate(V_ref):
+        _, idx, _ = kd.find(Vector((-p[0], p[1], p[2])))
+        mirror_idx[i] = idx
+    assert bool(np.all(mirror_idx[mirror_idx] == np.arange(len(V)))), "mirror_idx is not a strict involution!"
+
+    def sym_V(arr):
+        m = arr[mirror_idx]
+        out = arr.copy()
+        out[:, 0] = 0.5 * (arr[:, 0] - m[:, 0])
+        out[:, 1] = 0.5 * (arr[:, 1] + m[:, 1])
+        out[:, 2] = 0.5 * (arr[:, 2] + m[:, 2])
+        mid = (mirror_idx == np.arange(len(arr)))
+        out[mid, 0] = 0.0
+        return out
+
+    V = sym_V(V)
+
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bm.verts.ensure_lookup_table()
+    bm.faces.ensure_lookup_table()
+    adj = [[e.other_vert(v).index for e in v.link_edges] for v in bm.verts]
+    faces = [[v.index for v in f.verts] for f in bm.faces]
+    b_verts = {v.index for v in bm.verts if v.is_boundary}
+
+    # 1. Enforce exact 4.2mm inner-knee clearance on topologically separated legs
+    leg_side = compute_leg_side_masks(bm)
+    for i in range(len(V)):
+        if leg_side[i] == 1 and 0.36 <= V[i, 2] <= 0.60 and V[i, 0] < min_half_gap:
+            V[i, 0] = min_half_gap
+        elif leg_side[i] == -1 and 0.36 <= V[i, 2] <= 0.60 and V[i, 0] > -min_half_gap:
+            V[i, 0] = -min_half_gap
+    V = sym_V(V)
+
+    # 2. Unfold any rest-pose non-adjacent face self-overlaps (specifically axilla fold) to exact 0
+    def find_non_adjacent_overlaps(verts_arr):
+        tris = []
+        tri_parent = []
+        for fi, f in enumerate(faces):
+            tris.append((f[0], f[1], f[2]))
+            tri_parent.append(fi)
+            if len(f) == 4:
+                tris.append((f[0], f[2], f[3]))
+                tri_parent.append(fi)
+        bvh = BVHTree.FromPolygons([tuple(p) for p in verts_arr], tris)
+        raw_pairs = bvh.overlap(bvh)
+        bad_verts = set()
+        bad_pairs = 0
+        for t1, t2 in raw_pairs:
+            if t1 >= t2:
+                continue
+            f1, f2 = tri_parent[t1], tri_parent[t2]
+            if f1 == f2:
+                continue
+            s1 = set(faces[f1])
+            s2 = set(faces[f2])
+            if s1 & s2:
+                continue
+            bad_pairs += 1
+            bad_verts.update(s1)
+            bad_verts.update(s2)
+        return bad_pairs, bad_verts
+
+    for it in range(28):
+        n_ov, bad_v = find_non_adjacent_overlaps(V)
+        if n_ov == 0:
+            break
+        # Expand 2 hops within axilla/body neighborhood (protect neck border)
+        ring = set(bad_v)
+        for _ in range(2):
+            ext = set(ring)
+            for u in ring:
+                ext.update(adj[u])
+            ring = ext
+        ring = {u for u in ring if u not in b_verts}
+        # Mirror ring cleanly
+        ring |= {int(mirror_idx[u]) for u in ring}
+        Vn = V.copy()
+        for u in ring:
+            if adj[u]:
+                Vn[u] = 0.55 * V[u] + 0.45 * V[adj[u]].mean(axis=0)
+        V = sym_V(Vn)
+    n_ov_final, _ = find_non_adjacent_overlaps(V)
+
+    # Smooth spatially-feathered axilla arch unfolding (eliminates tucked 1.5mm posterior axilla crease pinch
+    # so RG_shoulder SJ_min >= 0.84 and f096 overhead elevation stays silky smooth with ZERO armpit notch!)
+    def _sstep(e0, e1, val):
+        t = np.clip((val - e0) / (e1 - e0 + 1e-12), 0.0, 1.0)
+        return t * t * (3.0 - 2.0 * t)
+
+    ax_abs_x = np.abs(V[:, 0])
+    w_ax = (
+        _sstep(0.110, 0.140, ax_abs_x)
+        * _sstep(0.230, 0.195, ax_abs_x)
+        * _sstep(1.185, 1.225, V[:, 2])
+        * _sstep(1.345, 1.305, V[:, 2])
+        * _sstep(-0.065, -0.015, V[:, 1])
+        * _sstep(0.110, 0.075, V[:, 1])
+    )
+    for bi in b_verts:
+        w_ax[bi] = 0.0
+    ax_idx = np.where(w_ax > 1e-3)[0]
+    for _ in range(22):
+        Vn = V.copy()
+        for u in ax_idx:
+            if adj[u]:
+                a = 0.42 * float(w_ax[u])
+                Vn[u] = (1.0 - a) * V[u] + a * V[adj[u]].mean(axis=0)
+        V = sym_V(Vn)
+
+    # 3. Guarantee zero inverted/near-degenerate quads (e.g., fine toe corners): gentle local relax if signed SJ < 0.085
+    def quad_min_sj(verts_arr, f):
+        pts = verts_arr[f]
+        fn = np.cross(pts[2] - pts[0], pts[3] - pts[1])
+        fn_l = np.linalg.norm(fn) + 1e-12
+        fn = fn / fn_l
+        sjs = []
+        for k in range(4):
+            e1 = pts[(k + 1) % 4] - pts[k]
+            e2 = pts[(k - 1) % 4] - pts[k]
+            n1 = np.linalg.norm(e1) + 1e-12
+            n2 = np.linalg.norm(e2) + 1e-12
+            sjs.append(float(np.dot(np.cross(e1, e2), fn)) / (n1 * n2))
+        return min(sjs)
+
+    for _ in range(8):
+        low_vs = set()
+        for f in faces:
+            if len(f) == 4 and quad_min_sj(V, f) < 0.085:
+                low_vs.update(f)
+        low_vs -= b_verts
+        if not low_vs:
+            break
+        low_vs |= {int(mirror_idx[u]) for u in low_vs}
+        Vn = V.copy()
+        for u in low_vs:
+            if adj[u]:
+                Vn[u] = 0.75 * V[u] + 0.25 * V[adj[u]].mean(axis=0)
+        V = sym_V(Vn)
+
+    V[:, 2] -= float(V[:, 2].min())
+    for i, v in enumerate(me.vertices):
+        v.co = Vector(V[i])
+    me.update()
+    for p in me.polygons:
+        p.use_smooth = True
+    bm.free()
+    n_ov_post, _ = find_non_adjacent_overlaps(V)
+    print(f"[M3 Safeguards] rest_overlaps={n_ov_final}->{n_ov_post}, knee_gap_enforced=4.2mm")
+    assert n_ov_post == 0, f"Remaining rest self-overlaps: {n_ov_post}"
+
+
 def assign_retopo_vertex_groups(obj):
     """Assign all canonical LOOP_*, RG_*, and LOCK vertex groups for quad-retopology verification."""
     obj.vertex_groups.clear()
     bm = bmesh.new()
     bm.from_mesh(obj.data)
     loops = find_all_closed_loops(bm)
+    leg_side = compute_leg_side_masks(bm)
 
     def add_vg(name, v_indices):
         vg = obj.vertex_groups.get(name) or obj.vertex_groups.new(name=name)
@@ -299,7 +492,12 @@ def assign_retopo_vertex_groups(obj):
     lock_vs = set(b_verts)
     for i, (x, y, z) in enumerate(V):
         ax = abs(x)
-        sfx = "L" if x >= 0 else "R"
+        if leg_side[i] == 1:
+            sfx = "L"
+        elif leg_side[i] == -1:
+            sfx = "R"
+        else:
+            sfx = "L" if x >= 0 else "R"
         if z > 1.405 and ax < 0.075:
             regions["RG_neck"].append(i)
         elif z <= 0.095:
@@ -323,7 +521,6 @@ def assign_retopo_vertex_groups(obj):
         else:
             regions[f"RG_calf_{sfx}"].append(i)
 
-    # Also lock midline vertices right next to gluteal cleft / navel center to preserve sculpted crease depth
     for rname, vlist in regions.items():
         add_vg(rname, vlist)
     add_vg("LOCK", list(lock_vs))
@@ -355,6 +552,7 @@ def main():
 
     insert_support_loops(retopo)
     project_to_highpoly_and_symmetrize(retopo, target)
+    enforce_inner_knee_clearance_and_unfold_axilla(retopo)
     assign_retopo_vertex_groups(retopo)
 
     # Verify zero triangles / zero ngons / zero non-manifold

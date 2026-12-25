@@ -1,9 +1,9 @@
 {
- "loop": true,
+ "loop": false,
  "fps": 24.0,
  "frames": [
   1,
-  49
+  48
  ],
  "ground_mm": -0.0,
  "in_place": true,
@@ -14,7 +14,7 @@
     32,
     48
    ],
-   "mid_low_mm": 35.9
+   "mid_low_mm": 35.4
   },
   {
    "side": "右脚",
@@ -22,72 +22,73 @@
     8,
     24
    ],
-   "mid_low_mm": 35.9
+   "mid_low_mm": 35.4
   }
  ],
  "pelvis": {
-  "range_mm": 26.0,
+  "range_mm": 22.0,
   "dips": [
-   4,
-   28
+   27
   ],
   "lands": [
-   1,
    25
   ]
  },
+ "together_start": [
+  1
+ ],
  "skin": [
   {
-   "frame": 6,
-   "mm": 3.19,
-   "bones": "thigh_twist_01_r"
-  },
-  {
    "frame": 30,
-   "mm": 3.19,
+   "mm": 3.23,
    "bones": "thigh_twist_01_l"
   },
   {
-   "frame": 25,
-   "mm": 2.48,
+   "frame": 6,
+   "mm": 3.23,
+   "bones": "thigh_twist_01_r"
+  },
+  {
+   "frame": 15,
+   "mm": 2.18,
+   "bones": "calf_l/thigh_twist_01_l"
+  },
+  {
+   "frame": 39,
+   "mm": 2.18,
    "bones": "calf_r/thigh_twist_01_r"
   },
   {
-   "frame": 1,
-   "mm": 2.48,
-   "bones": "calf_l/thigh_twist_01_l"
-  },
-  {
-   "frame": 49,
-   "mm": 2.48,
-   "bones": "calf_l/thigh_twist_01_l"
+   "frame": 25,
+   "mm": 2.18,
+   "bones": "calf_r/thigh_r"
   }
  ],
  "joints": [
   {
    "frame": 6,
-   "mm": 16.7,
-   "bone": "calf_r"
+   "mm": 19.2,
+   "bone": "aux_patella_r"
   },
   {
    "frame": 30,
-   "mm": 16.7,
+   "mm": 19.2,
    "bone": "calf_l"
+  },
+  {
+   "frame": 15,
+   "mm": 12.5,
+   "bone": "aux_patella_l"
+  },
+  {
+   "frame": 39,
+   "mm": 12.5,
+   "bone": "aux_patella_r"
   },
   {
    "frame": 25,
-   "mm": 11.0,
-   "bone": "calf_r"
-  },
-  {
-   "frame": 1,
-   "mm": 11.0,
-   "bone": "calf_l"
-  },
-  {
-   "frame": 49,
-   "mm": 11.0,
-   "bone": "calf_l"
+   "mm": 10.6,
+   "bone": "aux_patella_r"
   }
  ]
 }

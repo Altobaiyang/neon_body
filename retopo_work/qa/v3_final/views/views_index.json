@@ -1,0 +1,31 @@
+{
+ "object": "RETOPO",
+ "mesh_mode": "control",
+ "subd": 2,
+ "images": [
+  "retopo_work/qa/v3_final/views/front__wire.png",
+  "retopo_work/qa/v3_final/views/back__wire.png",
+  "retopo_work/qa/v3_final/views/left__wire.png",
+  "retopo_work/qa/v3_final/views/right__wire.png",
+  "retopo_work/qa/v3_final/views/oblique_fl__wire.png",
+  "retopo_work/qa/v3_final/views/oblique_br__wire.png",
+  "retopo_work/qa/v3_final/views/focus_RG_pelvis_glute_normal__wire.png",
+  "retopo_work/qa/v3_final/views/focus_RG_pelvis_glute_oblique__wire.png",
+  "retopo_work/qa/v3_final/views/front__subd.png",
+  "retopo_work/qa/v3_final/views/back__subd.png",
+  "retopo_work/qa/v3_final/views/left__subd.png",
+  "retopo_work/qa/v3_final/views/right__subd.png",
+  "retopo_work/qa/v3_final/views/oblique_fl__subd.png",
+  "retopo_work/qa/v3_final/views/oblique_br__subd.png",
+  "retopo_work/qa/v3_final/views/focus_RG_pelvis_glute_normal__subd.png",
+  "retopo_work/qa/v3_final/views/focus_RG_pelvis_glute_oblique__subd.png",
+  "retopo_work/qa/v3_final/views/front__heat_flow_hf_deg.png",
+  "retopo_work/qa/v3_final/views/back__heat_flow_hf_deg.png",
+  "retopo_work/qa/v3_final/views/left__heat_flow_hf_deg.png",
+  "retopo_work/qa/v3_final/views/right__heat_flow_hf_deg.png",
+  "retopo_work/qa/v3_final/views/oblique_fl__heat_flow_hf_deg.png",
+  "retopo_work/qa/v3_final/views/oblique_br__heat_flow_hf_deg.png",
+  "retopo_work/qa/v3_final/views/focus_RG_pelvis_glute_normal__heat_flow_hf_deg.png",
+  "retopo_work/qa/v3_final/views/focus_RG_pelvis_glute_oblique__heat_flow_hf_deg.png"
+ ]
+}

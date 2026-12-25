@@ -320,29 +320,29 @@ def build_highpoly_and_sculpt():
     # ==================================================================
     # 5. PELVIS, GLUTES & SIGNATURE QUADRICEPS / HAMSTRINGS / KNEES / CALVES
     # ==================================================================
-    # Subtle ASIS (anterior iliac crest landmark) & gentle inguinal line
-    dn += 0.0026 * gauss(np.linalg.norm(P - np.array([0.122, -0.075, 0.935]), axis=1), 0.0, 0.022) * front_face(0.0, -0.45)
-    ing_pts = [[0.120, -0.075, 0.922], [0.074, -0.086, 0.858], [0.032, -0.082, 0.808]]
-    dn -= 0.0022 * polyline_capsule_profile(P, ing_pts, radius=0.011, t_weights=lambda t: np.sin(np.pi * t)) * front_face(0.0, -0.45)
+    # Subtle ASIS (anterior iliac crest landmark) & gentle inguinal line (v3: softer so front-to-side stays silky!)
+    dn += 0.0014 * gauss(np.linalg.norm(P - np.array([0.118, -0.082, 0.935]), axis=1), 0.0, 0.028) * front_face(0.0, -0.45)
+    ing_pts = [[0.116, -0.082, 0.922], [0.072, -0.090, 0.858], [0.030, -0.088, 0.808]]
+    dn -= 0.0016 * polyline_capsule_profile(P, ing_pts, radius=0.013, t_weights=lambda t: np.sin(np.pi * t)) * front_face(0.0, -0.45)
 
-    # Subtle authentic lateral trochanteric dimple
-    dn -= 0.0030 * gauss(np.linalg.norm(P - np.array([0.205, 0.052, 0.865]), axis=1), 0.0, 0.028) * outer_face(0.25, 0.70)
+    # Very subtle anatomical lateral trochanteric contour (v3: softened -3.0 -> -1.0mm to prevent boxy hip dip!)
+    dn -= 0.0010 * gauss(np.linalg.norm(P - np.array([0.198, 0.042, 0.862]), axis=1), 0.0, 0.036) * outer_face(0.25, 0.70)
 
     # Crisp clean gluteal fold tuck wrapping smoothly under glute cheek (z ~ 0.762)
-    gfold_pts = [[0.032, 0.122, 0.764], [0.088, 0.130, 0.758], [0.145, 0.118, 0.768]]
+    gfold_pts = [[0.032, 0.122, 0.764], [0.088, 0.130, 0.758], [0.145, 0.116, 0.768]]
     dn -= 0.0050 * polyline_capsule_profile(P, gfold_pts, radius=0.014, t_weights=lambda t: np.sin(np.pi * t) ** 0.65) * back_face(0.20, 0.60)
 
     # RECTUS FEMORIS (proud central anterior quad ridge!)
-    rf_pts = [[0.105, -0.076, 0.795], [0.102, -0.096, 0.675], [0.092, -0.078, 0.545]]
-    dn += 0.0065 * polyline_capsule_profile(P, rf_pts, radius=0.032, t_weights=lambda t: np.sin(np.pi * t) ** 0.7) * front_face(0.05, -0.45)
+    rf_pts = [[0.102, -0.082, 0.785], [0.100, -0.096, 0.675], [0.092, -0.078, 0.545]]
+    dn += 0.0058 * polyline_capsule_profile(P, rf_pts, radius=0.032, t_weights=lambda t: np.sin(np.pi * t) ** 0.7) * front_face(0.05, -0.45)
 
     # VASTUS LATERALIS (sweeping outer quad belly)
-    vl_pts = [[0.175, -0.012, 0.760], [0.184, -0.024, 0.665], [0.154, -0.028, 0.555]]
-    dn += 0.0062 * polyline_capsule_profile(P, vl_pts, radius=0.038, t_weights=lambda t: np.sin(np.pi * t) ** 0.65) * outer_face(0.0, 0.45)
+    vl_pts = [[0.172, -0.006, 0.755], [0.180, -0.018, 0.665], [0.154, -0.026, 0.555]]
+    dn += 0.0056 * polyline_capsule_profile(P, vl_pts, radius=0.038, t_weights=lambda t: np.sin(np.pi * t) ** 0.65) * outer_face(0.0, 0.45)
 
     # Subtle groove between Rectus Femoris and Vastus Lateralis
-    rf_vl_grv = [[0.140, -0.068, 0.745], [0.142, -0.080, 0.655], [0.125, -0.065, 0.560]]
-    dn -= 0.0026 * polyline_capsule_profile(P, rf_vl_grv, radius=0.011, t_weights=lambda t: np.sin(np.pi * t)) * front_face(0.10, -0.35)
+    rf_vl_grv = [[0.138, -0.068, 0.740], [0.140, -0.078, 0.655], [0.125, -0.065, 0.560]]
+    dn -= 0.0022 * polyline_capsule_profile(P, rf_vl_grv, radius=0.012, t_weights=lambda t: np.sin(np.pi * t)) * front_face(0.10, -0.35)
 
     # VMO — VASTUS MEDIALIS OBLIQUE (teardrop above inner knee)
     vmo_pts = [[0.066, -0.062, 0.615], [0.056, -0.068, 0.562], [0.064, -0.064, 0.522]]

@@ -28,22 +28,22 @@
       "chest_circ": 111.74,
       "waist_w": 14.57,
       "waist_d": 11.29,
-      "waist_circ": 43.39,
-      "hip_max_w": 22.96,
-      "glute_max_d": 15.75,
-      "hip_circ": 77.61,
-      "single_thigh_max_w": 10.98,
-      "single_thigh_max_d": 14.17,
-      "single_thigh_circ": 40.6,
-      "knee_circ": 19.04,
+      "waist_circ": 43.38,
+      "hip_max_w": 23.07,
+      "glute_max_d": 16.25,
+      "hip_circ": 68.04,
+      "single_thigh_max_w": 10.68,
+      "single_thigh_max_d": 13.3,
+      "single_thigh_circ": 38.61,
+      "knee_circ": 19.02,
       "calf_max_circ": 20.89,
       "ankle_min_circ": 11.36
     },
     "ratios": {
-      "waist_to_hip_w": 0.634,
-      "shoulder_to_waist_w": 2.02,
-      "shoulder_to_hip_w": 1.281,
-      "thigh_to_ankle_circ": 3.575
+      "waist_to_hip_w": 0.632,
+      "shoulder_to_waist_w": 2.019,
+      "shoulder_to_hip_w": 1.275,
+      "thigh_to_ankle_circ": 3.4
     }
   },
   "standard": {
@@ -73,24 +73,24 @@
       "chest_w": 32.4,
       "chest_d": 15.94,
       "chest_circ": 115.84,
-      "waist_w": 15.12,
+      "waist_w": 15.13,
       "waist_d": 11.7,
       "waist_circ": 45.12,
-      "hip_max_w": 24.54,
-      "glute_max_d": 16.11,
-      "hip_circ": 81.11,
-      "single_thigh_max_w": 11.91,
-      "single_thigh_max_d": 14.54,
-      "single_thigh_circ": 42.65,
-      "knee_circ": 19.02,
+      "hip_max_w": 24.56,
+      "glute_max_d": 16.46,
+      "hip_circ": 71.01,
+      "single_thigh_max_w": 11.52,
+      "single_thigh_max_d": 13.46,
+      "single_thigh_circ": 40.18,
+      "knee_circ": 19.01,
       "calf_max_circ": 20.96,
       "ankle_min_circ": 11.35
     },
     "ratios": {
       "waist_to_hip_w": 0.616,
       "shoulder_to_waist_w": 2.013,
-      "shoulder_to_hip_w": 1.241,
-      "thigh_to_ankle_circ": 3.759
+      "shoulder_to_hip_w": 1.24,
+      "thigh_to_ankle_circ": 3.541
     }
   },
   "pro": {
@@ -122,22 +122,22 @@
       "chest_circ": 120.79,
       "waist_w": 15.38,
       "waist_d": 11.85,
-      "waist_circ": 45.85,
-      "hip_max_w": 26.1,
-      "glute_max_d": 16.26,
-      "hip_circ": 84.42,
-      "single_thigh_max_w": 12.81,
-      "single_thigh_max_d": 14.8,
-      "single_thigh_circ": 44.53,
-      "knee_circ": 19.02,
+      "waist_circ": 45.84,
+      "hip_max_w": 26.02,
+      "glute_max_d": 16.64,
+      "hip_circ": 73.85,
+      "single_thigh_max_w": 12.35,
+      "single_thigh_max_d": 13.6,
+      "single_thigh_circ": 41.67,
+      "knee_circ": 19.01,
       "calf_max_circ": 21.08,
       "ankle_min_circ": 11.35
     },
     "ratios": {
-      "waist_to_hip_w": 0.589,
-      "shoulder_to_waist_w": 2.041,
-      "shoulder_to_hip_w": 1.202,
-      "thigh_to_ankle_circ": 3.925
+      "waist_to_hip_w": 0.591,
+      "shoulder_to_waist_w": 2.04,
+      "shoulder_to_hip_w": 1.206,
+      "thigh_to_ankle_circ": 3.673
     }
   }
 }

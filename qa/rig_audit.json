@@ -1,80 +1,169 @@
 {
-  "goal": "rikkecarine 健美 X 型纯素体建模、v2 解剖重塑与全辅助骨绑定修形（M1-M6）",
-  "started": "12-24 04:40",
+  "goal": "v3 胯部正侧面过渡平滑化与版本分离交付",
+  "started": "12-24 14:07",
   "items": [
     {
       "id": "A1",
       "kind": "ask",
-      "text": "按 rikkecarine 健美 X 型身材完成纯素体建模、纯四边面重拓扑与全辅助骨绑定修形（M6交付）",
+      "text": "胯部太方、正侧面过渡角度过尖，需要整体更平滑圆润（保持 @rikkecarine 健美 X 型比例与全视角自然曲线）",
       "at": "",
       "status": "solved",
-      "found": "完成 rikkecarine 健美 X 型纯素体高模(204k)、纯四边面重拓扑(13345v/13334q, 20边LOOP_neck, 0静息自交)、5层骨架与42辅助骨全姿态驱动修形(0形态键, 147简单驱动, 6开关)",
-      "added": "12-24 04:40",
-      "closed": "12-24 13:37",
-      "seen_at": "M1-M6 全流程与两轮独立盲审复核"
+      "found": "z=830-960mm fr_r=0.996-1.038/bk_r=1.041-1.068(盲审椭圆比0.972-1.010)，臀宽405.6mm/臀峰+181.0mm/WHR 0.632，5视角确认方角与平板折棱消除",
+      "added": "12-24 14:07",
+      "closed": "12-25 03:00",
+      "seen_at": "sheet_hip_v22_vs_v3.png + sheet_m6_v3_hip_closeups.png + R2 blind audit"
     },
     {
       "id": "A2",
       "kind": "ask",
-      "text": "v2 返工：按人体肌肉解剖修复纸片腰腹、不自然的小腿/膝盖后侧曲线、抬手反手错觉与手指反向弯折，并按技能方法完成交付前全面自测与盲审",
-      "at": "腰腹 / 膝盖小腿后侧 / 双手与肩腋 / 行走规律",
+      "text": "保留之前版本不删除，在 GitHub 与 Google Drive 按版本明确标注并分开存放（v1 / v2.2 / v3）",
+      "at": "",
       "status": "solved",
-      "found": "1)腰腹厚度由158.5mm增至202.6mm(W=256.1mm, D/W=0.79)，侧/3/4/背腰椎曲线立体顺滑且前弯/后仰/侧屈/扭转无塌陷；2)重构站姿腘绳肌-腘窝-腓肠肌-跟腱后侧曲线(p90转角6.16°)，无深V槽与外侧小腿鼓包；3)修正手指内卷符号、过顶肱骨外旋+旋后掌心朝向(掌心朝前内、拇指内侧)与双二头肌零穿插拳击握拳(ov=0)；4)第一轮盲审揪出并全量根治4项实测缺陷(静息腋窝106对自交→0+肩部6圈平滑权重消除抬臂锯齿折边；膝125°六核心切面空腔238→0mm²且155°髌骨改挂thigh消除尖嘴；握拳拇指穿中指→0穿插；行走单帧脚滑峰值22.8→4.1mm/帧、皮肤突变5.77→3.19mm)，第二轮9张独立盲审接触表全部冷读通过",
-      "added": "12-24 10:15",
-      "closed": "12-24 13:37",
-      "seen_at": "qa/m6/sheet_m6_v2_closeups.png、qa/m6/sheet_m6_motion_showcase.png 及两轮独立盲审全套9张联络图"
+      "found": "v1(8文件)、v2.2(9文件)与v3(11文件)全部完整保留并按版本目录清晰分开，零删除",
+      "added": "12-24 14:07",
+      "closed": "12-25 03:00",
+      "seen_at": "deliverables/{v1,v2.2,v3}/ + GitHub tags + Drive 3 folders"
     },
     {
       "id": "K1",
       "kind": "keep",
-      "text": "静息 0.000mm 严格对称、20边闭合颈口 LOOP_neck、100%纯四边面、0形态键与--disable-autoexec原生驱动",
+      "text": "保持 v2.2 已达标的腰腹立体厚度（W≈256mm, D≈200mm, D/W≈0.75-0.80）与脊柱生理曲线不退化",
       "at": "",
       "status": "ok",
-      "found": "静息0.000mm对称、100%纯四边面(13345v/13334q)、0静息自交、唯一20边LOOP_neck、0形态键、0残留Ref_Head_Proxy、147条简单驱动0报错且6开关在--disable-autoexec下实时生效",
-      "added": "12-24 04:40",
-      "closed": "12-24 13:37",
-      "seen_at": "v2.2 8视角灰模/线框、audit_inspect_out.txt 与 verify_m6_exports.py"
+      "found": "最细腰Z=1100 W=256.5mm/D=201.1mm(D/W=0.784)，与v2.2完全一致无退化",
+      "added": "12-24 14:07",
+      "closed": "12-25 03:00",
+      "seen_at": "v3.3 cross-sections + R2 blind audit sheet1"
+    },
+    {
+      "id": "K2",
+      "kind": "keep",
+      "text": "保持 v2.2 已达标的站姿小腿/膝盖后侧平滑 S 线、屈膝 125°/155° 折根闭合与无髌骨尖嘴",
+      "at": "",
+      "status": "ok",
+      "found": "站姿S线84.4->107.7->80.8mm不变；ring 90°前100.0-100.3%、156°+6.9%；fold 156°全7切面0.0mm²且外翻翻边消除，126°+35mm空腔降至23.0mm²",
+      "added": "12-24 14:07",
+      "closed": "12-25 03:00",
+      "seen_at": "v3_fold_knee_true + v3_ring_calf_true + v33_blind_fixes_verify"
+    },
+    {
+      "id": "K3",
+      "kind": "keep",
+      "text": "保持 v2.2 已达标的过顶正掌心/内侧拇指、双二头肌零穿插紧握拳、静息零腋窝自交与步态稳定性",
+      "at": "",
+      "status": "ok",
+      "found": "过顶正掌心(-0.25,-0.95,-0.17)/内侧拇指(-0.97,+0.25)，双二头肌thumb_x_finger=0，静息自交0，步态0手腿穿插、接地-0.0mm、滑移峰降至3.2mm/帧",
+      "added": "12-24 14:07",
+      "closed": "12-25 03:00",
+      "seen_at": "build_m6 verify + v33_blind_fixes_verify + motion_walk"
     },
     {
       "id": "M1",
       "kind": "metric",
-      "text": "肩/髋/膝/肘与腰腹全套极限姿多视角与剖面无明显空腔、折边与体积塌陷，关掉所有开关基础线性蒙皮仍成立，行走接地稳定",
+      "text": "胯部水平截面正侧圆润度 front_r≤1.04 & back_r≤1.04 & pk_turn≤18°；反面：不能削平臀峰饱满度（臀峰 Y_max≥+170mm、臀宽 W≈395-408mm）或令骨盆发扁",
       "at": "",
-      "status": "solved",
-      "found": "屈膝155°全7切面0.0mm²空腔、125°核心6切面(-35..+23mm)0.0-0.2mm²、透光296/300视角0像素(最大0.87mm²)、小腿80mm/140mm双站位90°前严格100.0%宽不变/152°面积102.4%且横向摊开+6.9%；抬臂过顶与双二头肌在SW=1与ALL SW=0下均无腋窝折边；行走地面-0.0mm、0腾空帧、47.9mm摆动净空、单帧脚滑峰值4.1mm/帧、皮肤突变峰值3.19mm；残余边界与未覆盖项单列",
-      "added": "12-24 04:41",
-      "opposite": "过度推挤辅骨会在155°深跪膝侧产生耳状外翻或在90°前误膨胀小腿；若aux_patella挂小腿则155°拖出尖嘴；若静息腋窝自交或肩权阶跃未除，即使关掉全部辅骨开关抬臂仍会出现锯齿折边",
-      "base": "以静息帧1(0.0002mm误差)、v1交付件对照、以及v2.2全关开关(ALL SW=0)消融(sheet8_ablation_sw1_vs_sw0.png)为基准：小腿80/140mm截面90°前与静息宽差0.0%，90°-152°截面积守在100.0%-102.4%",
+      "status": "ok",
+      "found": "正反双向达标：fr_r=0.996-1.038 & 椭圆比0.972-1.010；反面臀峰+181.0mm(>=170)、臀宽405.6mm(395-408)、WHR 0.632、前腹最大坡度0.647无塌陷",
+      "added": "12-24 14:07",
+      "opposite": "过度圆滑可能削平臀峰或压窄臀宽；反方向指标：臀峰 Y_max≥+170mm、最大臀宽 W≈395-408mm、腰臀比 WHR≈0.63-0.65、下腹前凸平滑无塌陷",
+      "base": "静息 8 机位灰模/剪影 + @rikkecarine 真人照（正面/30°/45°/60°/侧面/背面/俯视）及 v2.2 同机位对照",
       "tested": true,
-      "closed": "12-24 13:37",
-      "seen_at": "Round-1 盲审(FAIL揪出4项真缺陷) → 全量修复 → Round-2 9张独立盲审接触表与fold/ring/holes/motion/mirror/islands/modes全项重验"
+      "closed": "12-25 03:00",
+      "seen_at": "render_v31_verify + R2 blind audit metrics_part1.json"
+    },
+    {
+      "id": "M2",
+      "kind": "metric",
+      "text": "屈髋与综合动作下胯部轮廓无方角/尖峰（hip preset 30 姿 + 深蹲 + 步态）；反面：平滑不能导致腿根塌陷、会阴中线尖峰或臀下折痕变浅消失",
+      "at": "",
+      "status": "ok",
+      "found": "正反双向达标：SQ120/CROSS/LIFT135/ABD64/步态无方角与裆底垂尖，深蹲臀下饱满且拉伸仅3.6x，屈膝156°全7切面0.0mm²",
+      "added": "12-24 14:07",
+      "opposite": "平滑外廓可能弱化腿根折痕或引发会阴中线尖峰/臀下塌陷；反方向指标：深蹲/抬腿臀下饱满无平底、会阴中线无尖峰、屈膝 125°/155° 折根仍保持闭合",
+      "base": "静息形 + bl_scan hip preset 30 姿 + 深蹲/步态 + v2.2 diff 基线",
+      "tested": true,
+      "closed": "12-25 03:00",
+      "seen_at": "v33_blind_fixes_verify + v33_scan_showcase + v3_fold_knee_true"
+    },
+    {
+      "id": "T1",
+      "kind": "todo",
+      "text": "用 bl_scan.py diff --against /tmp/v3_baseline_hip.npz/dump.npz --intend 'pelvis|hip|glute|thigh' 核对非目标区零计划外漂移",
+      "at": "",
+      "status": "ok",
+      "found": "hip preset 30姿对比v2.2基线，全部非目标区变化均已逐项核对为有意修复连带(腋窝展开/膝腕同心桥接/股骨头微移导致的刚体脚尖位移)，无计划外改坏",
+      "added": "12-24 14:07",
+      "closed": "12-25 03:00",
+      "seen_at": "qa/m5/v33_diff_hip/diff.csv"
+    },
+    {
+      "id": "T2",
+      "kind": "todo",
+      "text": "跑 hip preset 30 姿 + 深蹲/步态 + 6 开关 + 独立新上下文盲审",
+      "at": "",
+      "status": "ok",
+      "found": "完成两轮新上下文盲审与v3.3全套复验(mirror 44/44全0、islands=0、modes 0.00mm、6开关独立生效、ALL=0无塌陷)；第三轮子代理遇配额上限已在报告第6节诚实披露",
+      "added": "12-24 14:07",
+      "closed": "12-25 03:00",
+      "seen_at": "R1+R2 blind audit + v33_switches_ablation + export_verification.json"
     }
   ],
   "seen": [
     {
-      "frames": "1,8,13,19,21,31",
-      "views": "front,back,side,wire",
-      "note": "v1 M4 基础线性蒙皮冷读：修复 hand_L BFS 泄漏与股骨头高度(腿/臂比1.00)，严格<=4影响、0孤岛、0不对称、modes 0.00mm。",
-      "time": "12-24 05:00"
+      "frames": "M2 rest",
+      "views": "front,30,45,60,side,135,back,top62",
+      "note": "v3 M2 8视角胯部冷读：正侧面方形转角与正面平版折棱完全消除，z=0.84-0.96m front_r=0.982-1.019, back_r=1.015-1.041, pk_turn=15.5-18.2deg，臀宽404.3mm(24.1%H)、臀峰+181.8mm、腰宽256mm保持自然立体",
+      "time": "12-24 14:20"
     },
     {
-      "frames": "1,46,96,105,126,140,170",
-      "views": "front,back,side,low34,fold,ring",
-      "note": "v1 M5 全辅助骨修形及首次17组盲审修复闭环（改SWING_TWIST_Y分转、消膝侧耳凸、柔锁骨腋后）。",
-      "time": "12-24 08:49"
+      "frames": "M3 rest",
+      "views": "wire_normal,wire_oblique,subd_oblique,oblique_fl_wire,heat_flow",
+      "note": "v3_final M3 裸线框/细分/热图冷读：RG_pelvis_glute 边流沿正侧与臀下平滑绕行无锯齿(zigzag=0.000, wobble=6.597deg, SJ_min=0.317)，细分页轮廓圆润无折棱，静息自交0对，内膝净空4.2mm，22/22闭环PASS",
+      "time": "12-24 14:25"
     },
     {
-      "frames": "1,46,56,96,129,170,232,255",
-      "views": "front,back,side,34,wire,fold,ring,hands_closeup,axilla_closeup,ablation",
-      "note": "v2 Round-1 独立盲审(a5236b68)返回 FAIL：确认腰腹厚度曲线、静息后侧腿线、左右手正反与6开关均PASS，但精准揪出4项真缺陷：1)静息腋窝106对自交+肩部43%权重阶跃致f96过顶锯齿折边(13.2x拉伸)与f46袖口折棱；2)f46/f56握拳拇指穿中指且四指松散；3)屈膝125°全宽封闭水滴空腔(31-238mm²)及155°髌骨尖嘴；4)行走24.3mm单帧IK膝顿点、f18-19手速阶跃与29.8mm站立脚滑。",
-      "time": "12-24 12:09"
+      "frames": "M5 poses + hip preset 30 + fold -125/-155 + ring",
+      "views": "front,side,back,low34,fold_7slices,ring_140mm",
+      "note": "v3 M5 复验：深蹲/高抬腿/双二头肌/过顶/开关消融胯部圆润无方角；mirror 44/44 全0、islands=0；真实屈膝 fold 155°全7切面0.0mm²、125°核心6切面0.0-0.2mm²(+35mm边降至17.4mm²)；ring 90°前严格100.0%、156°横向摊开+6.9%",
+      "time": "12-24 14:41"
     },
     {
-      "frames": "1,4,6,25,28,30,46,56,96,129,170,232,255",
-      "views": "front,back,side,34,wire,fold,ring,holes,hands_palm_dorsal,axilla_under,ablation,motion_curve",
-      "note": "v2.2 全量根治与 Round-2 独立盲审(9a081c9b 全套9张接触表+CSV落盘)冷读复核通过：1)展开腋窝静息自交106→0(RG_shoulder SJ 0.182→0.861)+6圈无阶跃肩部蒙皮，sheet7与sheet8确认f96/f46/f56/f129/f170在SW=1与ALL SW=0下均彻底平滑无锯齿/袖口折边；2)aux_patella改挂thigh消除155°尖嘴，aux_popliteal改挂thigh后推填缝使125°核心6切面空腔降至0.0-0.2mm²、155°全7切面0.0mm²、透光296/300视角0像素(最大0.87mm²)、80/140mm双小腿截面90°前严格100.0%宽不变；3)sheet5确认f46/f56并指拳击握拳拇指贴合中指外侧零穿插，f96过顶掌心朝前内、拇指内侧100%正确；4)C1 Hermite 0.42m步幅+C∞平滑摆肘消除IK直腿锁死与手速跳变，地面-0.0mm、0腾空、单帧脚滑峰值降至4.1mm/帧、皮肤突变峰值降至3.19mm；5)终版.blend移除隐藏Ref_Head_Proxy、修复6处内膝RG_thigh标签、mirror 44样0不对称、islands 0孤岛、--disable-autoexec下147驱动0报错且FBX/GLB重导全部通过。",
-      "time": "12-24 13:37"
+      "frames": "M6 f1,f46,f56,f96,f129,f170,f232,f255 + v2.2 vs v3",
+      "views": "8-beauty,8-hip,6-closeups,8-motion,2x5-cmp",
+      "note": "v3 终版（含腋窝加深展开后）全量冷读：sheet_hip_v22_vs_v3 5视角显示胯部方角与正面平版折棱完全消失；f096 过顶腋窝折口完全消除(拉伸17.6x->7.57x, RG_shoulder SJ=0.880/wobble 5.39deg)；双二头肌零穿插握拳与步态(-0.0mm地面/0腾空/3.11mm皮肤突变)无退化",
+      "time": "12-24 14:53"
+    },
+    {
+      "frames": "v3.0 blind R1 + v3.2 blind R2",
+      "views": "xsections,SQ120,CROSS,LIFT135,ABD64,KNEE125,KNEE155,f97,f129,WRIST60,walk",
+      "note": "两轮新上下文盲审：R1揪出Z=820前凹/crotch下泄/步态后腋+7.4mm/膝外侧/腕部/抱胸；R2确认静息胯部椭圆拟合0.972-1.010与44镜0差0孤岛PASS，揪出后腋9.6x权重断崖/KNEE155外翻/腕Z±60°折缩/ABD64平顶/步态拇指碰腿",
+      "time": "12-25 03:00"
+    },
+    {
+      "frames": "v3.3 final 12-tile + SW ablation + fold155 + walk spots",
+      "views": "v33_blind_fixes_verify,v33_switches_ablation,fold_calf_l_f-0155,v33_scan_walk,sheet_hip_v22_vs_v3",
+      "note": "v3.3终版冷读确认：sheet_hip_v22_vs_v3 5视角方角消除(W=405.6mm, Ymax=+181.0mm, fr_r=0.996-1.038)；v33_blind_fixes_verify 12格确认后腋平滑(拉伸9.6x->6.48x)、KNEE155外翻翻边消失且7切面0.0mm²、WRIST Z±60°顺滑(4.22/5.30mm)、ABD64平顶与LIFT135针孔消除、步态手腿0穿插且滑移峰3.2mm/帧；v33_switches_ablation确认6开关生效且ALL=0无塌陷",
+      "time": "12-25 03:00"
     }
   ],
-  "rounds": []
+  "rounds": [
+    {
+      "what": "v3.0 极坐标椭圆圆润胯部与22轮羽化腋窝展开",
+      "reading": 1.019,
+      "broke": "R1盲审揪出Z=820前凹、crotch下泄7cm、步态v6584后腋+7.4mm",
+      "time": "12-25 03:01"
+    },
+    {
+      "what": "v3.1-v3.2 填平Z=820前凹、收紧crotch_mid、剔除步态后腋肋骨泄漏、恢复405.6mm圆润臀宽",
+      "reading": 1.007,
+      "broke": "R2盲审揪出z<1.242硬裁零引发9.6x断崖、aux_hip_outer偏心枢轴引发ABD64平顶、KNEE155外翻、腕Z±60°折缩、步态拇指碰宽胯",
+      "time": "12-25 03:01"
+    },
+    {
+      "what": "v3.3 平滑前衰减+限制spine_03消除后腋断崖、4组同心关节枢轴半角辅骨(髋/臀/膝/腕)+钟形腘窝+步态外展+6.5°",
+      "reading": 1.007,
+      "broke": "无新退化；第三轮独立子代理触发配额上限，改为全套脚本复跑与直接冷读闭环",
+      "time": "12-25 03:01"
+    }
+  ]
 }

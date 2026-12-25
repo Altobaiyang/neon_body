@@ -290,11 +290,10 @@ def smootherstep01(t):
     return t * t * t * (t * (t * 6.0 - 15.0) + 10.0)
 
 
-def compute_walk_foot_spec(phase, sfx, p_off, sgn, blend=1.0, stride_len=0.42):
+def compute_walk_foot_spec(phase, sfx, p_off, sgn, blend=1.0, stride_len=0.38):
     """C1/C2 velocity-matched in-place walk foot spec (fx, fy, target_z_sole, world_pitch_deg, ball_counter_deg, pole_xyz).
     - Stance occupies u in [0.0, 0.60] (10% double-support overlap -> ZERO simultaneous airborne frames!).
-    - Athletic 0.42m stride + non-overshooting C1 Hermite boundary velocity matching keeps knee >= 12° on ALL frames
-      (ZERO straight-leg IK lock pop!) and minimizes stance foot slip!
+    - Athletic 0.38m stride + C1 zero-velocity liftoff/touchdown tangent eliminates f6/f30 knee bounce & minimizes slip!
     """
     stance_frac = 0.60
     swing_frac = 1.0 - stance_frac
@@ -316,9 +315,9 @@ def compute_walk_foot_spec(phase, sfx, p_off, sgn, blend=1.0, stride_len=0.42):
             w_p = 0.0
             ball_c = 0.0
         else:
-            # Smooth C2 push-off roll over metatarsal ball: 0 -> +10 deg plantar, ball counter-bends flat!
+            # Smooth C2 push-off roll over metatarsal ball: 0 -> +8 deg plantar, ball counter-bends flat!
             t_po = smootherstep01((s - 0.78) / 0.22)
-            w_p = +10.0 * t_po
+            w_p = +8.0 * t_po
             ball_c = -w_p
         fy = fy_raw * blend
         w_p *= blend
@@ -336,18 +335,18 @@ def compute_walk_foot_spec(phase, sfx, p_off, sgn, blend=1.0, stride_len=0.42):
         h01 = -2.0 * s3 + 3.0 * s2
         h11 = s3 - s2
         fy = (h00 * fy_start + h10 * m_s + h01 * fy_end + h11 * m_s) * blend
-        # Crisp clean liftoff & touchdown with 48mm mid-swing sole clearance!
-        tz = (0.048 * (math.sin(math.pi * s) ** 1.20)) * blend
+        # Crisp clean liftoff & touchdown (clears floor on exact liftoff frame without inflating stance slip!)
+        tz = (0.048 * (math.sin(math.pi * s) ** 1.32)) * blend
         t_p = smootherstep01(s)
-        w_p = (+10.0 * (1.0 - t_p) - 5.0 * t_p) * blend
-        ball_c = (-10.0 * (1.0 - smootherstep01(s / 0.40))) * blend
+        w_p = (+8.0 * (1.0 - t_p) - 5.0 * t_p) * blend
+        ball_c = (-8.0 * (1.0 - smootherstep01(s / 0.42))) * blend
 
     fx = (-0.008 * sgn) * blend
     pole = (0.025 * sgn * blend, fy * 0.45 - 0.05 * blend, 0.0)
     return (fx, fy, tz, w_p, ball_c, pole)
 
 
-def evaluate_walk_phase(arm, retopo, foot_idx, phase, blend=1.0, stride_len=0.42,
+def evaluate_walk_phase(arm, retopo, foot_idx, phase, blend=1.0, stride_len=0.38,
                         blend_pelvis=None, blend_arms=None, blend_feet=None, blend_head=None):
     """Body-mechanics in-place walk cycle with independent per-part blend weights for staggered entries."""
     bp = blend if blend_pelvis is None else blend_pelvis
@@ -358,12 +357,12 @@ def evaluate_walk_phase(arm, retopo, foot_idx, phase, blend=1.0, stride_len=0.42
     tau = 2.0 * math.pi
     th = phase * tau
 
-    # Pelvis vertical arc: single smooth loading dip per step (~26mm range, knee stays >= 14° -> ZERO IK lock!)
-    pelv_dz = (-0.028 - 0.013 * math.cos(2.0 * th - 0.75)) * bp
-    pelv_dx = (0.018 * math.sin(th - 0.15)) * bp
-    pelv_yaw = (6.5 * math.cos(th)) * bp
-    pelv_roll = (-2.8 * math.sin(th)) * bp
-    pelv_pitch = (+3.0 + 1.2 * math.cos(2.0 * th)) * bp
+    # Pelvis vertical arc: graceful upright passing (~22mm range, stance knee extends cleanly to ~8-10° without IK lock!)
+    pelv_dz = (-0.017 - 0.011 * math.cos(2.0 * th - 0.55)) * bp
+    pelv_dx = (0.016 * math.sin(th - 0.15)) * bp
+    pelv_yaw = (6.0 * math.cos(th)) * bp
+    pelv_roll = (-2.6 * math.sin(th)) * bp
+    pelv_pitch = (+2.5 + 1.0 * math.cos(2.0 * th)) * bp
 
     set_world_loc(arm, "pelvis", (pelv_dx, 0.0, pelv_dz))
     add_world_rot(arm, "pelvis", (0, 0, 1), pelv_yaw)
@@ -385,8 +384,8 @@ def evaluate_walk_phase(arm, retopo, foot_idx, phase, blend=1.0, stride_len=0.42
     for sfx, p_off, sgn in (("l", 0.5, 1.0), ("r", 0.0, -1.0)):
         a_th = (phase + p_off - 0.05) * tau
         add_world_rot(arm, f"clavicle_{sfx}", (0, 0, 1), (-4.0 * math.cos(a_th)) * ba)
-        # Bring A-pose arms naturally down beside athletic hips (+26 deg clears wide hips cleanly!)
-        add_world_rot(arm, f"upperarm_{sfx}", (0, 1, 0), (+26.0 * sgn) * ba)
+        # Athletic clearance beside 404mm rounded hips (+19.0 deg -> +32mm extra gap -> ZERO thumb-into-thigh clip!)
+        add_world_rot(arm, f"upperarm_{sfx}", (0, 1, 0), (+19.0 * sgn) * ba)
         # Sagittal arm swing: -X = forward swing, +X = backswing
         add_world_rot(arm, f"upperarm_{sfx}", (1, 0, 0), (-18.0 * math.cos(a_th) - 2.0) * ba)
         # C-infinity smooth FORWARD elbow flexion (replaces max(0, cos) kink -> ZERO hand speed jump!)
@@ -415,7 +414,7 @@ def build_walk_action(arm, retopo, foot_idx):
         phase = ((f - 1) % n_frames) / float(n_frames)
         reset_pose(arm)
         set_leg_ik_influence(arm, 1.0, frame=f)
-        evaluate_walk_phase(arm, retopo, foot_idx, phase, blend=1.0, stride_len=0.42)
+        evaluate_walk_phase(arm, retopo, foot_idx, phase, blend=1.0, stride_len=0.38)
         keyframe_controls(arm, f)
     return act
 
@@ -460,7 +459,7 @@ def build_showcase_action(arm, retopo, foot_idx):
         if w_walk_p >= 0.999 and w_walk_f >= 0.999:
             # Pure grounded walk segment (f220..288)
             phase = ((f - 204) % 46) / 46.0
-            evaluate_walk_phase(arm, retopo, foot_idx, phase, blend=1.0, stride_len=0.42)
+            evaluate_walk_phase(arm, retopo, foot_idx, phase, blend=1.0, stride_len=0.38)
             keyframe_controls(arm, f)
             continue
 
@@ -479,18 +478,18 @@ def build_showcase_action(arm, retopo, foot_idx):
         stance_dz = -0.012 * w_stance - 0.365 * w_squat_hip + 0.004 * breath
         stance_dy = +0.130 * w_squat_hip
         stance_dx = 0.012 * math.sin(2.0 * math.pi * max(0.0, f - 20) / 48.0) * w_bicep
-        walk_dz = -0.028 - 0.013 * math.cos(2.0 * th - 0.75)
-        walk_dx = 0.018 * math.sin(th - 0.15)
+        walk_dz = -0.017 - 0.011 * math.cos(2.0 * th - 0.55)
+        walk_dx = 0.016 * math.sin(th - 0.15)
         set_world_loc(arm, "pelvis", (
             stance_dx * inv_p + walk_dx * w_walk_p,
             stance_dy * inv_p,
             stance_dz * inv_p + walk_dz * w_walk_p,
         ))
         stage_yaw = 14.0 * math.sin(2.0 * math.pi * max(0.0, f - 30) / 36.0) * w_bicep
-        pelv_yaw = (0.35 * stage_yaw) * inv_p + (6.5 * math.cos(th)) * w_walk_p
-        pelv_roll = (-2.8 * math.sin(th)) * w_walk_p
+        pelv_yaw = (0.35 * stage_yaw) * inv_p + (6.0 * math.cos(th)) * w_walk_p
+        pelv_roll = (-2.6 * math.sin(th)) * w_walk_p
         # +X = forward hip-hinge! Athletic deep squat leans forward +24 deg with braced neutral back!
-        pelv_pitch = (+24.0 * w_squat_hip - 3.0 * w_bicep) * inv_p + (+3.0 + 1.2 * math.cos(2.0 * th)) * w_walk_p
+        pelv_pitch = (+24.0 * w_squat_hip - 3.0 * w_bicep) * inv_p + (+2.5 + 1.0 * math.cos(2.0 * th)) * w_walk_p
         add_world_rot(arm, "pelvis", (0, 0, 1), pelv_yaw)
         add_world_rot(arm, "pelvis", (0, 1, 0), pelv_roll)
         add_world_rot(arm, "pelvis", (1, 0, 0), pelv_pitch)
@@ -500,28 +499,28 @@ def build_showcase_action(arm, retopo, foot_idx):
         add_world_rot(arm, "spine_01", (0, 1, 0), -0.55 * pelv_roll)
         add_world_rot(arm, "spine_02", (1, 0, 0), (-4.0 * w_bicep - 3.0 * w_over + 4.0 * w_squat_hip - 1.2 * breath) * inv_p)
         add_world_rot(arm, "spine_02", (0, 1, 0), -0.45 * pelv_roll)
-        add_world_rot(arm, "spine_02", (0, 0, 1), -0.45 * (6.5 * math.cos(th)) * w_walk_p)
+        add_world_rot(arm, "spine_02", (0, 0, 1), -0.45 * (6.0 * math.cos(th)) * w_walk_p)
         add_world_rot(arm, "spine_04", (1, 0, 0), (-4.0 * w_bicep - 3.0 * w_over - 6.0 * w_squat_hip - 1.5 * breath) * inv_p)
-        add_world_rot(arm, "spine_04", (0, 0, 1), (0.65 * stage_yaw) * inv_p - 0.85 * (6.5 * math.cos(th)) * w_walk_p)
-        add_world_rot(arm, "spine_05", (0, 0, 1), -0.40 * (6.5 * math.cos(th)) * w_walk_p)
+        add_world_rot(arm, "spine_04", (0, 0, 1), (0.65 * stage_yaw) * inv_p - 0.85 * (6.0 * math.cos(th)) * w_walk_p)
+        add_world_rot(arm, "spine_05", (0, 0, 1), -0.40 * (6.0 * math.cos(th)) * w_walk_p)
         add_world_rot(arm, "neck_01", (1, 0, 0), (+4.0 * w_bicep - 18.0 * w_squat_hip) * (1.0 - w_walk_h) - 2.5 * w_walk_h)
-        add_world_rot(arm, "neck_01", (0, 0, 1), (-0.50 * stage_yaw) * (1.0 - w_walk_h) + 0.70 * (6.5 * math.cos(th)) * w_walk_h)
+        add_world_rot(arm, "neck_01", (0, 0, 1), (-0.50 * stage_yaw) * (1.0 - w_walk_h) + 0.70 * (6.0 * math.cos(th)) * w_walk_h)
 
         # Arms: smoothly blend posing arms -> swinging walk arms!
         w_arms_idle = max(0.0, w_stance * (1.0 - max(w_bicep, w_over, w_hug, w_squat_arm)))
         for sfx, p_off, sgn in (("l", 0.5, 1.0), ("r", 0.0, -1.0)):
             asym = 1.0 if sfx == "l" else 0.96
             a_th = (phase + p_off - 0.05) * tau
-            add_world_rot(arm, f"clavicle_{sfx}", (0, 1, 0), sgn * (-8.0 * w_bicep - 18.0 * w_over - 3.0 * w_squat_arm) * inv_a)
+            add_world_rot(arm, f"clavicle_{sfx}", (0, 1, 0), sgn * (-8.0 * w_bicep - 34.0 * w_over - 3.0 * w_squat_arm) * inv_a)
             add_world_rot(arm, f"clavicle_{sfx}", (0, 0, 1), sgn * (-12.0 * w_hug - 10.0 * w_squat_arm) * inv_a + (-4.0 * math.cos(a_th)) * w_walk_a)
 
-            # Upper arm world swing (abduction/flexion/horizontal adduction); stagger L above R in Cross-Chest Hug!
-            hug_y = -2.0 if sfx == "l" else +14.0
-            hug_x = -56.0 if sfx == "l" else -44.0
-            hug_z = -56.0 if sfx == "l" else -50.0
+            # Upper arm world swing (abduction/flexion/horizontal adduction); clear vertical stagger L above R in Cross-Chest Hug!
+            hug_y = -10.0 if sfx == "l" else +18.0
+            hug_x = -62.0 if sfx == "l" else -42.0
+            hug_z = -54.0 if sfx == "l" else -48.0
             ua_y = sgn * (
-                (+24.0 * w_arms_idle - 58.0 * w_bicep * asym - 116.0 * w_over + hug_y * w_hug + 22.0 * w_squat_arm) * inv_a
-                + (+26.0) * w_walk_a
+                (+20.0 * w_arms_idle - 58.0 * w_bicep * asym - 100.0 * w_over + hug_y * w_hug + 22.0 * w_squat_arm) * inv_a
+                + (+19.0) * w_walk_a
             )
             ua_x = (
                 (-4.0 * w_arms_idle - 10.0 * w_over + hug_x * w_hug - 62.0 * w_squat_arm) * inv_a
@@ -565,7 +564,7 @@ def build_showcase_action(arm, retopo, foot_idx):
         stance_w = 0.025 * w_bicep + 0.055 * w_squat_hip
         foot_specs = {}
         for sfx, p_off, sgn in (("l", 0.0, 1.0), ("r", 0.5, -1.0)):
-            w_spec = compute_walk_foot_spec(phase, sfx, p_off, sgn, blend=1.0, stride_len=0.42)
+            w_spec = compute_walk_foot_spec(phase, sfx, p_off, sgn, blend=1.0, stride_len=0.38)
             st_fx = stance_w * sgn
             st_pole = ((0.095 * w_squat_hip + 0.02 * w_bicep) * sgn, -0.06 * w_squat_hip, -0.08 * w_squat_hip)
             fx = st_fx * inv_f + w_spec[0] * w_walk_f
@@ -727,6 +726,28 @@ def render_qa_strips_and_beauty(retopo, arm):
         bpy.ops.render.render(write_still=True)
         cu_paths.append(p)
     qa_render.stitch_grid(cu_paths, 2, 3, os.path.join(QA_M6_DIR, "sheet_m6_v2_closeups.png"))
+
+    # 2c. V3 Dedicated 8-Angle Hip & Front-to-Side Transition Verification Sheet
+    hip_specs = [
+        (1,    0.0,  0.0, 0.72, (0.0, 0.0, 0.90), "v3_hip_front"),
+        (1,  -30.0,  2.0, 0.72, (0.0, 0.0, 0.90), "v3_hip_f30"),
+        (1,  -45.0,  2.0, 0.72, (0.0, 0.0, 0.90), "v3_hip_f45"),
+        (1,  -60.0,  2.0, 0.72, (0.0, 0.0, 0.90), "v3_hip_f60"),
+        (1,  -90.0,  0.0, 0.72, (0.0, 0.0, 0.90), "v3_hip_side"),
+        (1, -135.0,  4.0, 0.72, (0.0, 0.0, 0.90), "v3_hip_b135"),
+        (1,  180.0,  0.0, 0.72, (0.0, 0.0, 0.90), "v3_hip_back"),
+        (1,  -25.0, 62.0, 0.72, (0.0, 0.0, 0.90), "v3_hip_top"),
+    ]
+    hip_paths = []
+    for fr, az, el, sc, tgt, tag in hip_specs:
+        bpy.context.scene.frame_set(fr)
+        bpy.context.view_layer.update()
+        qa_render.place_camera(cam, az, el, sc, tgt)
+        p = os.path.join(QA_M6_DIR, f"cu_{tag}.png")
+        bpy.context.scene.render.filepath = p
+        bpy.ops.render.render(write_still=True)
+        hip_paths.append(p)
+    qa_render.stitch_grid(hip_paths, 2, 4, os.path.join(QA_M6_DIR, "sheet_m6_v3_hip_closeups.png"))
 
     # 3. Render 96-frame smooth 8fps-step (12s @ 8fps or 24fps-encoded) preview frames
     qa_render.setup_render_engine(res_x=480, res_y=640, samples=10)
