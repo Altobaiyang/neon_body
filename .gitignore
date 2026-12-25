@@ -32,3 +32,4 @@ qa/m6/strip_*.png
 qa/m6/beauty_rest/clay_*.png
 qa/m6/beauty_rest/wire_*.png
 retopo_work/qa/it01/views/
+qa/v4/*/raw/
