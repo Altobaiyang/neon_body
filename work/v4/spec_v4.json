@@ -196,8 +196,44 @@
         "glute_med_x_off": 0.1345,
         "thigh_scale": 1.005
       }
+    },
+    "set2b_bold_wide_hip": {
+      "label": "方案二B（用户定稿：宽胯翘臀强腿力量雕塑版）",
+      "waist_width_cm": 24.5,
+      "waist_depth_cm": 19.8,
+      "hip_width_cm": 49.0,
+      "hip_depth_cm": 33.2,
+      "glute_back_proj_cm": 13.5,
+      "thigh_width_single_cm": 23.5,
+      "whr_width_target": [
+        0.47,
+        0.54
+      ],
+      "whr_circ_target": [
+        0.51,
+        0.59
+      ]
     }
   },
-  "active_tier": "tier_B",
-  "frozen": false
+  "active_tier": "set2b_bold_wide_hip",
+  "frozen": true,
+  "approved_blueprint": {
+    "image": "qa/v4/turnaround/set2b_bold_wide_hip.png",
+    "curves_json": "work/v4/set2b_blueprint_curves.json",
+    "ortho_plates_dir": "work/v4/ref_set2b",
+    "height_m": 1.7,
+    "crotch_z_cm": 77.91,
+    "shoulder_w_cm": 47.1,
+    "waist_w_cm": 24.5,
+    "waist_d_cm": 20.0,
+    "hip_w_cm": 49.0,
+    "glute_back_y_cm": 22.7,
+    "glute_back_proj_cm": 13.9,
+    "thigh_single_w_cm": 23.8,
+    "thigh_outer_span_cm": 49.5,
+    "knee_single_w_cm": 12.2,
+    "calf_single_w_cm": 13.7,
+    "ankle_single_w_cm": 6.6,
+    "foot_len_cm": 24.2
+  }
 }

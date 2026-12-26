@@ -1,0 +1,367 @@
+{
+  "geometry": {
+    "verts": 1938351,
+    "faces": 1940160,
+    "signed_volume_L": 84.562,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0,
+    "max_sym_err_mm": 0.0
+  },
+  "global_cm": {
+    "height_cm": 169.99,
+    "z_min_cm": 0.01,
+    "z_max_cm": 170.0,
+    "crotch_z_cm": 78.3,
+    "hip_max_w_cm": 50.06,
+    "hip_max_z_cm": 81.0,
+    "hip_circ_cm": 137.61,
+    "waist_w_cm": 24.0,
+    "waist_d_cm": 19.73,
+    "waist_d_over_w": 0.822,
+    "waist_circ_cm": 70.76,
+    "whr_width": 0.479,
+    "glute_back_proj_cm": 13.49,
+    "inner_thigh_min_gap_mm": 27.2,
+    "inner_thigh_min_gap_z_cm": 74.5,
+    "patella_prom_mm": 16.36,
+    "achilles_prom_mm": 29.8
+  },
+  "sections": {
+    "neck_min": {
+      "z_cm": 144.0,
+      "width_cm": 10.76,
+      "depth_cm": 10.81,
+      "d_over_w": 1.005,
+      "circ_convex_cm": 33.79,
+      "circ_mesh_cm": 33.79,
+      "x_min_cm": -5.38,
+      "x_max_cm": 5.38,
+      "y_min_front_cm": -2.96,
+      "y_max_back_cm": 7.85,
+      "y_center_cm": 2.45,
+      "num_components": 1
+    },
+    "shoulder_cap": {
+      "z_cm": 134.5,
+      "width_cm": 46.1,
+      "depth_cm": 16.57,
+      "d_over_w": 0.359,
+      "circ_convex_cm": 105.0,
+      "circ_mesh_cm": 105.54,
+      "x_min_cm": -23.05,
+      "x_max_cm": 23.05,
+      "y_min_front_cm": -6.05,
+      "y_max_back_cm": 10.52,
+      "y_center_cm": 2.23,
+      "num_components": 1
+    },
+    "bust_peak": {
+      "z_cm": 122.5,
+      "width_cm": 31.18,
+      "depth_cm": 27.88,
+      "d_over_w": 0.894,
+      "circ_convex_cm": 103.24,
+      "circ_mesh_cm": 108.87,
+      "x_min_cm": -15.59,
+      "x_max_cm": 15.59,
+      "y_min_front_cm": -15.97,
+      "y_max_back_cm": 11.91,
+      "y_center_cm": -2.03,
+      "num_components": 3
+    },
+    "underbust": {
+      "z_cm": 115.0,
+      "width_cm": 27.32,
+      "depth_cm": 22.1,
+      "d_over_w": 0.809,
+      "circ_convex_cm": 82.29,
+      "circ_mesh_cm": 82.47,
+      "x_min_cm": -13.66,
+      "x_max_cm": 13.66,
+      "y_min_front_cm": -11.69,
+      "y_max_back_cm": 10.41,
+      "y_center_cm": -0.64,
+      "num_components": 3
+    },
+    "waist_min": {
+      "z_cm": 108.0,
+      "width_cm": 24.0,
+      "depth_cm": 19.73,
+      "d_over_w": 0.822,
+      "circ_convex_cm": 70.76,
+      "circ_mesh_cm": 70.94,
+      "x_min_cm": -12.0,
+      "x_max_cm": 12.0,
+      "y_min_front_cm": -11.03,
+      "y_max_back_cm": 8.7,
+      "y_center_cm": -1.16,
+      "num_components": 3
+    },
+    "hip_peak": {
+      "z_cm": 85.5,
+      "width_cm": 47.96,
+      "depth_cm": 33.7,
+      "d_over_w": 0.703,
+      "circ_convex_cm": 137.35,
+      "circ_mesh_cm": 144.8,
+      "x_min_cm": -23.98,
+      "x_max_cm": 23.98,
+      "y_min_front_cm": -10.16,
+      "y_max_back_cm": 23.53,
+      "y_center_cm": 6.68,
+      "num_components": 3
+    },
+    "thigh_upper": {
+      "z_cm": 74.0,
+      "width_cm": 22.69,
+      "depth_cm": 27.02,
+      "d_over_w": 1.191,
+      "circ_convex_cm": 77.81,
+      "circ_mesh_cm": 77.81,
+      "x_min_cm": 1.37,
+      "x_max_cm": 24.06,
+      "y_min_front_cm": -10.65,
+      "y_max_back_cm": 16.37,
+      "y_center_cm": 2.86,
+      "num_components": 2
+    },
+    "thigh_mid": {
+      "z_cm": 68.0,
+      "width_cm": 20.52,
+      "depth_cm": 24.07,
+      "d_over_w": 1.173,
+      "circ_convex_cm": 70.14,
+      "circ_mesh_cm": 70.14,
+      "x_min_cm": 1.77,
+      "x_max_cm": 22.29,
+      "y_min_front_cm": -10.45,
+      "y_max_back_cm": 13.63,
+      "y_center_cm": 1.59,
+      "num_components": 2
+    },
+    "knee": {
+      "z_cm": 46.5,
+      "width_cm": 11.67,
+      "depth_cm": 11.93,
+      "d_over_w": 1.022,
+      "circ_convex_cm": 37.34,
+      "circ_mesh_cm": 37.34,
+      "x_min_cm": 3.97,
+      "x_max_cm": 15.64,
+      "y_min_front_cm": -4.04,
+      "y_max_back_cm": 7.89,
+      "y_center_cm": 1.92,
+      "num_components": 2
+    },
+    "calf_peak": {
+      "z_cm": 34.0,
+      "width_cm": 12.56,
+      "depth_cm": 14.18,
+      "d_over_w": 1.129,
+      "circ_convex_cm": 42.03,
+      "circ_mesh_cm": 42.03,
+      "x_min_cm": 3.67,
+      "x_max_cm": 16.22,
+      "y_min_front_cm": -1.01,
+      "y_max_back_cm": 13.17,
+      "y_center_cm": 6.08,
+      "num_components": 2
+    },
+    "ankle_min": {
+      "z_cm": 14.0,
+      "width_cm": 6.41,
+      "depth_cm": 9.66,
+      "d_over_w": 1.507,
+      "circ_convex_cm": 25.01,
+      "circ_mesh_cm": 25.12,
+      "x_min_cm": 6.68,
+      "x_max_cm": 13.09,
+      "y_min_front_cm": 0.78,
+      "y_max_back_cm": 10.44,
+      "y_center_cm": 5.61,
+      "num_components": 2
+    }
+  },
+  "delta_n_probes": {
+    "infragluteal_medial": {
+      "delta_n_mm": -10.1,
+      "range_mm": [
+        -13.0,
+        -4.0
+      ],
+      "pass": true,
+      "p_base_cm": [
+        5.5,
+        17.12,
+        76.1
+      ],
+      "p_final_cm": [
+        5.5,
+        14.84,
+        76.1
+      ]
+    },
+    "infragluteal_mid": {
+      "delta_n_mm": -10.27,
+      "range_mm": [
+        -11.0,
+        -3.5
+      ],
+      "pass": true,
+      "p_base_cm": [
+        10.5,
+        17.98,
+        75.8
+      ],
+      "p_final_cm": [
+        10.5,
+        16.32,
+        75.8
+      ]
+    },
+    "infragluteal_outer_fade": {
+      "delta_n_mm": 0.01,
+      "range_mm": [
+        -1.0,
+        1.0
+      ],
+      "pass": true,
+      "p_base_cm": [
+        20.52,
+        14.49,
+        77.0
+      ],
+      "p_final_cm": [
+        20.52,
+        14.49,
+        77.0
+      ]
+    },
+    "sacral_dimple_L": {
+      "delta_n_mm": -4.12,
+      "range_mm": [
+        -5.5,
+        -1.8
+      ],
+      "pass": true,
+      "p_base_cm": [
+        4.5,
+        16.44,
+        95.5
+      ],
+      "p_final_cm": [
+        4.5,
+        15.85,
+        95.5
+      ]
+    },
+    "spine_furrow_mid": {
+      "delta_n_mm": -4.4,
+      "range_mm": [
+        -6.5,
+        -2.0
+      ],
+      "pass": true,
+      "p_base_cm": [
+        0.0,
+        10.38,
+        115.0
+      ],
+      "p_final_cm": [
+        0.0,
+        9.92,
+        115.0
+      ]
+    },
+    "clavicle_fossa_L": {
+      "delta_n_mm": -3.94,
+      "range_mm": [
+        -5.5,
+        -1.2
+      ],
+      "pass": true,
+      "p_base_cm": [
+        7.5,
+        -0.92,
+        138.8
+      ],
+      "p_final_cm": [
+        7.5,
+        -0.52,
+        138.8
+      ]
+    },
+    "popliteal_hollow_L": {
+      "delta_n_mm": -6.05,
+      "range_mm": [
+        -8.5,
+        -3.0
+      ],
+      "pass": true,
+      "p_base_cm": [
+        9.8,
+        8.46,
+        46.8
+      ],
+      "p_final_cm": [
+        9.8,
+        7.85,
+        46.8
+      ]
+    }
+  },
+  "taubin_shrinkage": {
+    "bust": {
+      "pre_cm": 103.24,
+      "post_cm": 103.24,
+      "shrink_pct": 0.0
+    },
+    "waist": {
+      "pre_cm": 70.76,
+      "post_cm": 70.76,
+      "shrink_pct": 0.0
+    },
+    "hip": {
+      "pre_cm": 137.35,
+      "post_cm": 137.35,
+      "shrink_pct": 0.0
+    },
+    "thigh": {
+      "pre_cm": 73.34,
+      "post_cm": 73.34,
+      "shrink_pct": 0.0
+    }
+  },
+  "checks": {
+    "watertight_manifold": true,
+    "positive_volume": true,
+    "symmetry_lt_0_15mm": true,
+    "height_170cm": true,
+    "sole_z0": true,
+    "crotch_z_76_80cm": true,
+    "inner_thigh_rest_gap_gt_4mm": true,
+    "dn_infragluteal_medial": true,
+    "dn_infragluteal_mid": true,
+    "dn_infragluteal_outer_fade": true,
+    "dn_sacral_dimple_L": true,
+    "dn_spine_furrow_mid": true,
+    "dn_clavicle_fossa_L": true,
+    "dn_popliteal_hollow_L": true,
+    "glute_back_proj_gt_10cm": true,
+    "waist_d_over_w_ge_0_73": true,
+    "patella_prominence_gt_4mm": true,
+    "achilles_prominence_gt_3mm": true,
+    "taubin_shrink_bust_le_1_5pct": true,
+    "taubin_shrink_waist_le_1_5pct": true,
+    "taubin_shrink_hip_le_1_5pct": true,
+    "taubin_shrink_thigh_le_1_5pct": true
+  },
+  "all_pass": true,
+  "failed_checks": [],
+  "build_params": {
+    "blueprint": "qa/v4/turnaround/set2b_bold_wide_hip.png",
+    "body_voxel_mm": 1.5,
+    "head_foot_voxel_mm": 0.72,
+    "hand_voxel_mm": 0.65
+  }
+}
